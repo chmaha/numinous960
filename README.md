@@ -4,7 +4,7 @@
 
 ![Numinous960](docs/img/numinous960.png)
 
-**[Download](https://github.com/chmaha/numinous960/releases)** · **[PDF manual](docs/Numinous960-Manual.pdf)**
+**[Website](https://chmaha.github.io/numinous960/)** · **[PDF manual](https://chmaha.github.io/numinous960/Numinous960-Manual.pdf)**
 
 The presets are **[Vapor960](https://chmaha.github.io/vapor/)**, based on measurements of 960L impulses. No audio is stored: the plugin generates each preset from one 11 MB data file when you choose it.
 
