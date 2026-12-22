@@ -56,6 +56,14 @@ The installers put `resources/vapor/Vapor960.irdata` in the Numinous960 data fol
 
 **Vapor960 IR Pack** in the gear menu writes all 115 presets to one file (about 520 MB), so they load faster. You can stop and carry on later. A pack made with the [`vapor` program](https://github.com/chmaha/vapor/releases) (`vapor --set Vapor960 --format pack --all`) works too: drop it on the window.
 
+The IR pack is worth having if:
+
+- you browse a lot of presets and want each one to play sooner
+- your computer is slow, or busy when you change presets
+- your projects use many instances, so they open sooner
+
+If you mostly pick one preset and stay with it, you can leave it out. The sound is the same either way.
+
 ## Credits and licence
 
 Numinous960 is by chmaha and builds on Sublime7 and Fabled480 by chmaha. It is free software under the GNU General Public License, version 3 or later ([LICENSE](LICENSE)).

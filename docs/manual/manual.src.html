@@ -106,6 +106,13 @@
 <p>All 115 presets come from one file, <code>Vapor960.irdata</code> (11 MB), which the installer puts in the folder in the table above. If it is missing or damaged, Numinous960 passes the dry signal only and shows a small panel saying so. Drop the file on the window, or choose it in the panel, and every open instance starts to play. Numinous960 also finds it in your Downloads folder. You can download it from the <a href="https://github.com/chmaha/vapor/releases/tag/vapor960-1.0">Vapor960 release</a>.</p>
 <h2 id="pack">2.2 The Vapor960 IR pack</h2>
 <p>Numinous960 generates each preset when you choose it and stores nothing on disk, so you do not need the IR pack. With it, presets load almost at once, at every sample rate.</p>
+<p>The IR pack is worth having if:</p>
+<ul>
+  <li>you browse a lot of presets and want each one to play sooner</li>
+  <li>your computer is slow, or busy when you change presets</li>
+  <li>your projects use many instances, so they open sooner</li>
+</ul>
+<p>If you mostly pick one preset and stay with it, you can leave it out. The sound is the same either way.</p>
 <p>Choose <b>Vapor960 IR Pack</b> in the options menu and click <b>Build IR Pack</b>. Numinous960 writes all 115 presets with eight takes each to <code>Vapor960.irpack</code>: about 520 MB and ten minutes or more. The folder is <code>~/.local/share/Numinous960</code> on Linux, <code>~/Library/Application Support/Numinous960</code> on macOS and <code>%LOCALAPPDATA%\Numinous960</code> on Windows. You can keep playing meanwhile, and close the window: it goes on while an instance of Numinous960 is open. <b>Stop</b> keeps the finished presets, and <b>Carry On</b> continues from there. Delete the file to go back to generating every preset.</p>
 <p>A pack made with the <code>vapor</code> program (<code>vapor --set Vapor960 --format pack --all</code>), at 48 or 96 kHz, works too: drop it on the window. A newer <code>Vapor960.irdata</code> dropped on the window is used the next time the host starts; an IR pack made from other data is then left alone and presets are generated, until you build the IR pack again. Until the new one is finished you need space for both.</p>
 
