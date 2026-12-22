@@ -25,7 +25,7 @@
   <p class="sub">Convolution Reverb</p>
   <p class="weave">with Weave technology</p>
   <p class="tag">115 true stereo presets based on measurements of 960L impulses, alive with Weave, rebuilt to any decay, shaped with one page of advanced controls and a Master Equaliser, with surround up to 9.1.6. Free and open source.</p>
-  <img src="../img/hero.webp" alt="Numinous960">
+  <img src="../img/blue/hero.webp" alt="Numinous960">
   <div class="foot"><span>VST3 &middot; CLAP &middot; AU</span><span>Linux &middot; Windows &middot; macOS</span></div>
 </section>
 
@@ -49,7 +49,8 @@
     <li class="sub"><a href="#a-left">6.1 Reflections, Delay and Roll-off</a></li>
     <li class="sub"><a href="#a-decay">6.2 Decay Multipliers</a></li>
     <li class="sub"><a href="#a-duck">6.3 Ducker</a></li>
-    <li class="sub"><a href="#a-options">6.4 Options menu</a></li>
+    <li class="sub"><a href="#a-motion">6.4 Motion</a></li>
+    <li class="sub"><a href="#a-options">6.5 Options menu</a></li>
     <li><a href="#eq">7 Master Equaliser</a></li>
     <li><a href="#surround">8 Surround</a></li>
     <li class="sub"><a href="#layouts">8.1 Layouts and speaker rows</a></li>
@@ -64,7 +65,7 @@
 <h1 id="intro"><span class="num">1</span> Introduction</h1>
 <p class="lede">Numinous960 is a free, open source true stereo and surround convolution reverb with Weave. It plays 115 presets based on measurements of 960L impulses, never exactly the same way twice with Weave, and lets you reshape them instead of only playing them back.</p>
 <p>The presets are <b>Vapor960</b>, based on measurements of 960L impulses: the time, level, polarity and tone of each echo, with shaped noise underneath. The movement between takes is borrowed from other reverbs. No audio is stored. Numinous960 generates each preset from one 11 MB data file when you choose it, at your sample rate up to 48 kHz and converted above that. More about Vapor: <a href="https://chmaha.github.io/vapor/">chmaha.github.io/vapor</a>.</p>
-<p>The 115 presets are in twelve sections, each with eight takes of a true stereo response (left into left and right, right into left and right). A preset you have just loaded plays unchanged, and Weave moves between its takes (see below). From there you can:</p>
+<p>The 115 presets are in twelve sections, each with eight takes of a true stereo response (left into left and right, right into left and right). A preset you have just loaded plays its own response with gentle Motion in the tail (section 6.4), and Weave moves between its takes (see below). From there you can:</p>
 <ul>
   <li>rebuild the response to any decay time from 0.02 to 30 seconds, with separate low and high multipliers;</li>
   <li>balance the early reflections against the tail, choose another reflection pattern, and filter each part;</li>
@@ -73,7 +74,7 @@
   <li>finish with a five-band Master Equaliser on the reverb;</li>
   <li>run it on a surround bus up to 9.1.6, where every speaker pair gets its own decorrelated reverb.</li>
 </ul>
-<p>Convolution runs in real time with zero latency, using about 1 to 2&nbsp;% of one modern CPU core per instance in stereo. When a change needs a new response (a new decay time, a multiplier or an early pattern), it is built in the background and crossfaded in, so the audio never stops.</p>
+<p>Convolution runs in real time with zero latency, using about 3&nbsp;% of one modern CPU core per instance in stereo (less with Motion off). When a change needs a new response (a new decay time, a multiplier or an early pattern), it is built in the background and crossfaded in, so the audio never stops.</p>
 <h2>Weave</h2>
 <p>Plain convolution freezes one moment of a reverb: every note meets exactly the same response. Every preset here has eight takes, and they differ slightly.</p>
 <p>Weave moves between the preset's eight takes, early reflections and tail together: once a second it crossfades to one of them, picked at random. Held notes gain a faint shimmer; the level and tone stay the same. Weave is always on and needs no setting; the options menu offers a second style (6.4). Low CPU, in the same menu, turns it off and plays a single take. A change is heard from the first take at once; the other seven follow a moment later. A preset you choose takes about a second to start, and a few more until Weave joins in; long presets and slower computers take longer, Endless Tail (30 s) about 15 seconds. The IR pack (2.2) makes this much faster. An offline bounce waits for all eight.</p>
@@ -111,7 +112,7 @@
 <h1 id="window"><span class="num">3</span> The main window</h1>
 <p>The window reads from left to right like the signal: early reflections, the late tail, the output stage and the meters. The bar along the bottom opens the Advanced Controls and the Master Equaliser. Drag the corner of the window to resize it.</p>
 <figure class="annotated">
-  <img src="../img/main.webp" alt="Annotated main window">
+  <img src="../img/blue/main.webp" alt="Annotated main window">
   <span class="mark" data-n="1" style="left:46.8%;top:12.6%">1</span>
   <span class="mark" data-n="2" style="left:67.8%;top:12.6%">2</span>
   <span class="mark" data-n="3" style="left:87.7%;top:12.9%">3</span>
@@ -206,7 +207,7 @@
 <h2>Automating presets</h2>
 <p>A host can change the preset through two parameters: <b>Program Bank</b> (the section) and <b>Program Number</b> (the preset's number in it). Automation changes the preset only; the other controls stay where they are or follow their own automation. Both parameters follow along when you choose a preset in the window.</p>
 <h2 id="m7">4.1 Starting values</h2>
-<p>Choosing a preset sets Decay Time to the preset's own reverb time and every other control to the value where the preset plays unchanged: Early / Late at 20/20, Very Low Freq at 0 dB, Pattern at Preset, the decay multipliers at 1&times;, the roll-offs and the delay off, pre-delay at 0. Every control acts from there, and a <b>double-click</b> returns to it. Groups you keep on program change stay as they are.</p>
+<p>Choosing a preset sets Decay Time to the preset's own reverb time and Motion to its gentle default, and every other control to the value where the preset plays unchanged: Early / Late at 20/20, Very Low Freq at 0 dB, Pattern at Preset, the decay multipliers at 1&times;, the roll-offs and the delay off, pre-delay at 0. Every control acts from there, and a <b>double-click</b> returns to it. Groups you keep on program change stay as they are.</p>
 <ul>
   <li><b>Level:</b> the presets are matched to about the same loudness, so you can compare them without touching the output.</li>
   <li><b>Pattern</b> 0 to 31 plays the early reflections of another preset, sorted from the shortest early part to the longest, at the level of this preset's own.</li>
@@ -221,8 +222,8 @@
 <div class="aside">A rebuild takes a fraction of a second and happens in the background; the old response keeps playing until the new one crossfades in. While Decay Time and the multipliers are at their starting values, the preset plays its original response.</div>
 
 <h1 id="advanced"><span class="num">6</span> Advanced Controls</h1>
-<p>Click <b>Advanced Controls</b> (or the arrow in the middle of the bottom bar) to open the panel. Everything is on one page. The section on the right switches between <b>Decay Multipliers</b>, <b>Ducker</b> and, on a surround track, <b>Surround</b> (chapter 8): click its name.</p>
-<figure class="panel"><img src="../img/panel-advanced.webp" alt="Advanced Controls"></figure>
+<p>Click <b>Advanced Controls</b> (or the arrow in the middle of the bottom bar) to open the panel. Everything is on one page. The section on the right switches between <b>Decay Multipliers</b>, <b>Ducker</b>, <b>Motion</b> and, on a surround track, <b>Surround</b> (chapter 8): click its name.</p>
+<figure class="panel"><img src="../img/blue/panel-advanced.webp" alt="Advanced Controls"></figure>
 
 <h2 id="a-left">6.1 Reflections, Delay and Roll-off</h2>
 <table class="keep r">
@@ -245,7 +246,7 @@
 <p>Presets start at 1&times;, where the preset decays as it was measured.</p>
 
 <h2 id="a-duck">6.3 Ducker</h2>
-<figure class="panel"><img src="../img/panel-ducker.webp" alt="Ducker"></figure>
+<figure class="panel"><img src="../img/blue/panel-ducker.webp" alt="Ducker"></figure>
 <p>The ducker turns the reverb down while the input plays and lets it bloom in the gaps. The power icon beside its name switches it on.</p>
 <table class="keep r">
   <tr><th>Control</th><th>Range</th><th>What it does</th></tr>
@@ -257,7 +258,18 @@
 </table>
 <p>The menu under <b>GR</b> chooses what is ducked: <b>Late</b> (the default) ducks the tail and leaves the early reflections, which keep the source in its room; <b>Wet</b> ducks the whole reverb. <b>Triggered By</b> picks the main input or the sidechain input, and <b>Attack</b> is 0 (instant), 1, 5, 10, 25, 50, 100 or 250 ms.</p>
 
-<h2 id="a-options">6.4 Options menu</h2>
+<h2 id="a-motion">6.4 Motion</h2>
+<figure class="panel"><img src="../img/blue/panel-motion.webp" alt="Motion"></figure>
+<p>Motion adds slow random movement to the reverb tail, like the randomised tanks of classic hardware reverbs. The early reflections stay still. It works on top of Weave: Weave changes the fine structure of the reverb, Motion moves its timing. Every preset starts with a gentle setting: Spin 0.5 Hz, Wander 1 ms, Depth 25 %.</p>
+<table class="keep r">
+  <tr><th>Control</th><th>Range</th><th>What it does</th></tr>
+  <tr><td>Spin</td><td>0.05 to 8 Hz</td><td>How fast the tail moves.</td></tr>
+  <tr><td>Wander</td><td>0 to 5 ms</td><td>The time range of the movement.</td></tr>
+  <tr><td>Depth</td><td>Off to 100 %</td><td>How strongly the movement is applied. At Off the tail stands still, as it was measured.</td></tr>
+</table>
+<p>Turn Depth up for more movement, or to Off for the plain preset, for example on gates and very tight rooms. High Spin and Wander together make the pitch waver, which is easiest to hear on piano and guitar.</p>
+
+<h2 id="a-options">6.5 Options menu</h2>
 <p>Click the gear at the top right. The choices under <b>All Instances</b> are shared by every Numinous960; the ones under <b>This Instance</b> are not. Entries with an arrow open a submenu.</p>
 <table class="r">
   <tr><th>Option</th><th>Applies to</th><th>What it does</th></tr>
@@ -278,7 +290,7 @@
 
 <h1 id="eq"><span class="num">7</span> Master Equaliser</h1>
 <p>Click <b>Master Equaliser</b> on the bottom bar to open it; the power icon beside it switches the whole equaliser on and off. It works on the reverb only, after every other stage, and each band has its own switch. Moving a control switches its band and the equaliser on. The filters follow analogue curves up to the top of the range, at every sample rate.</p>
-<figure class="panel"><img src="../img/panel-eq.webp" alt="Master Equaliser"></figure>
+<figure class="panel"><img src="../img/blue/panel-eq.webp" alt="Master Equaliser"></figure>
 <table class="keep r">
   <tr><th>Band</th><th>Range</th><th>What it does</th></tr>
   <tr><td>Lo Cut</td><td>20 Hz to 12 kHz</td><td>High-pass filter.</td></tr>
@@ -294,7 +306,7 @@
 <p>Supported outputs: LCR, quad, 5.0, 5.1, 6.0, 7.0, 7.1, 5.1.2, 5.0.4, 5.1.4, 7.0.2, 7.1.2, 7.0.4, 7.1.4, 7.0.6, 7.1.6, 9.0.4, 9.1.4, 9.0.6 and 9.1.6, in VST3 and CLAP (up to 16 channels). The input can be the same layout, a narrower one, stereo or mono. A mono source plays as a phantom centre in left and right, or from the centre speaker with Mono Input To Centre.</p>
 <p>The speakers are grouped in rows: <b>Front</b> (L, R), <b>Centre</b> (C), <b>Wide</b> (the wide pair of 9.x layouts), <b>Side</b> (the side pair of 7.x layouts), <b>Rear</b> (the surround pair of 5.x layouts, the rear pair of 7.x layouts) and <b>Height</b> (every overhead speaker). Each row has its own wet trim, delay and width (8.3).</p>
 <h2 id="propagation">8.2 Propagation and crossfeed</h2>
-<figure class="panel"><img src="../img/panel-surround.webp" alt="Surround page"></figure>
+<figure class="panel"><img src="../img/blue/panel-surround.webp" alt="Surround page"></figure>
 <p>The Surround section appears in the Advanced Controls on a surround track. Propagation decides how the reverb of each speaker pair spreads into the others, as sound would in a room. The amount is set by Crossfeed (Off to +3 dB) and the time it takes by Crossfeed Delay (0 to 100 ms).</p>
 <table class="modes">
   <tr><th>Propagation</th><th>What it does</th></tr>
@@ -316,8 +328,8 @@
 </table>
 <h2 id="surmeters">8.3 Surround meters and the wet mix</h2>
 <p>On a surround track the Levels card shows one meter per speaker row, with EARLY, LATE and VLF meters for all speakers below. The menu at the top of the card switches between five views: <b>Input</b> and <b>Output</b> meters per row, and <b>Wet Trim</b> (Off to +12 dB), <b>Wet Delay</b> (0 to 50 ms) and <b>Wet Width</b> (0 to 200&nbsp;%) per row as sliders. Width does not apply to the single centre speaker.</p>
-<figure><img src="../img/main-surround.webp" alt="Output meters per speaker row"><figcaption>Output meters per speaker row on a 7.1.4 track.</figcaption></figure>
-<figure><img src="../img/main-surround-wet.webp" alt="Wet Trim per speaker row"><figcaption>The Wet Trim view: one slider per speaker row.</figcaption></figure>
+<figure><img src="../img/blue/main-surround.webp" alt="Output meters per speaker row"><figcaption>Output meters per speaker row on a 7.1.4 track.</figcaption></figure>
+<figure><img src="../img/blue/main-surround-wet.webp" alt="Wet Trim per speaker row"><figcaption>The Wet Trim view: one slider per speaker row.</figcaption></figure>
 
 <h1 id="presets"><span class="num">9</span> Presets</h1>
 <p>A project saves every setting of Numinous960 by itself. To use settings in another project, or to share them, save them as a preset file: the button with the arrow pointing <b>up</b>, to the right of the preset display, saves, and the one with the arrow pointing <b>down</b> loads.</p>
@@ -353,7 +365,7 @@
   <li><b>stb_truetype</b> by Sean Barrett, public domain or MIT.</li>
   <li>Fonts <b>Fira Sans</b>, <b>Doto</b>, <b>Liberation Sans</b> and <b>League Spartan</b> (the title lettering), SIL Open Font License 1.1.</li>
   <li>Colours from <b>Radix Colors</b>, MIT licence.</li>
-  <li>The interface, the processing after the convolution (ducker, Master Equaliser) and surround are by chmaha. Claude generated some of this code.</li>
+  <li>The interface, the processing after the convolution (ducker, Motion, Master Equaliser) and surround are by chmaha. Claude generated some of this code.</li>
 </ul>
 <p class="muted">VST is a registered trademark of Steinberg Media Technologies GmbH. Audio Unit and macOS are trademarks of Apple Inc. Lexicon and 960L are trademarks of their owners. All other names belong to their owners and are used only to describe compatibility and sources. Every installer carries the full licence texts.</p>
 </body>

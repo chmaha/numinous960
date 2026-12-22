@@ -24,6 +24,10 @@ Presets are generated at the host rate up to 48 kHz; above that at 48 kHz, then 
 - No captures, no factory table, no welcome screen. A small panel asks for the data file when it is missing or damaged.
 - Nine colours for the twelve sections (`kAccents` in `AmbienceGui.cpp`, Radix Colors 3.0.0 step 11, dark and light); numbered sections share one. None is used by Sublime7 or Fabled480.
 
+## Motion
+
+`src/numinous/Motion.*` runs on the late stream only, before the ducker, so Depth above 0 splits the late reverb off as the Late ducker does. Four allpass filters in series per channel (Schroeder 1962), with their delays moved along random curves (Dattorro, "Effect Design", JAES 1997) taken from Concert7's `RandomLfo`. Spin is the rate of the curves, Wander their range in ms, Depth the allpass coefficient from 0.88 (almost still) to 0.45. The allpass form is the energy-preserving one, and the delays are read with a 16-tap windowed sinc, so tone, level and decay stay as they are. Each speaker pair has its own curves; a mono pair moves together. Presets start at 0.5 Hz, 1 ms and 25 %, so the late reverb is normally split off. `numinous960-dev motion` checks it; the checks that compare with a designed response run with it off (`motionForChecks`).
+
 ## Data file lookup
 
 `Shared::findVapor`: `NUMINOUS960_VAPOR` / `NUMINOUS960_PACK` (a file, or `off`), the saved path, the data folders (beside the plugin, `~/.local/share/Numinous960` and so on), Downloads. `NUMINOUS960_PACK_TARGET` moves the file the pack is written to. The pack is only used with the data file it was made from, at every rate: it holds the same 48 kHz takes that would be generated.
@@ -35,6 +39,10 @@ Build `Numinous960Dev`, then run `numinous960-dev` with: `plugin`, `gui`, `surro
 ## Installers
 
 `.github/workflows/release.yml` builds Linux (ubuntu-22.04), Windows (windows-2022, NSIS) and macOS (macos-15, universal, `.pkg`) on a pushed tag `v*` and uploads them to a draft release; a manual run keeps them as workflow artifacts. The Linux job runs `Numinous960Dev start` without the data file. `installer/package.sh linux|windows|macos <Release artefacts> <out>` makes one installer, `installer/release.sh` the local fallback from cross builds. All carry `Vapor960.irdata`, LICENSE.txt, THIRD_PARTY_NOTICES.md, licences/ and the manual.
+
+## Website
+
+`docs/index.html` is the GitHub Pages site. Its pictures, in `docs/img/<colour>`, come from `numinous960-dev site`, saved as WebP; the `panel-` ones are the lower part, from y = 618.
 
 ## Manual
 

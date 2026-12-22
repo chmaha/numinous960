@@ -507,7 +507,7 @@ bool HexGui::update (const GuiInput& in)
         else if (hot == 312) openCategoryMenu();
         else if (hot == 315 && host.hasNativeMenus()) openPresetMenu();
         else if (hot == 315) { dropdown = 2; ddScroll = 0; int i = 0; for (int j = 0; j < nfl; ++j) if (fl[j] == prog) i = j; ddRows = std::max (1, (int) ((designHeight() - 96) / 18)); ddScroll = std::max (0, i / ddRows - 2); }
-        else if (hot >= 420 && hot < 423) groupTab = hot - 420;
+        else if (hot >= 420 && hot < 424) groupTab = hot - 420;
         else if (hot == 416) panelTab = kEqTab;
         else if (hot == 417) panelTab = kAdvTab;
         else if (hot == 901) setupOpen = true;
@@ -821,6 +821,10 @@ std::string HexGui::tipFor (int id) const
         case 6100: return "Options";
         case 420: return "Decay time of the low and high bands relative to Decay Time";
         case 421: return "Ducker: the reverb dips while the input is playing";
+        case 78: return "Spin: how fast the reverb tail moves";
+        case 79: return "Wander: time range of the movement. High Spin and Wander together make the pitch waver";
+        case 80: return "Depth: how strongly the movement is applied (Off at the minimum)";
+        case 423: return "Motion: slow random movement in the reverb tail";
         case 422: return "How the reverb spreads between the speakers";
         case 6101: return "Save the settings as a preset file";
         case 6102: return "Load a preset file";
@@ -1545,6 +1549,7 @@ std::vector<HexGui::Section> HexGui::sections() const
 const char* HexGui::groupName (int i) const
 {
     if (i == kGroupDecay) return "DECAY MULTIPLIERS";
+    if (i == kGroupMotion) return "MOTION";
     return i == kGroupDuck ? "DUCKER" : "SURROUND";
 }
 
@@ -1564,21 +1569,22 @@ void HexGui::layoutAdvanced (double)
     knobAt (24, at (s, 0, 2), "Reflections");
     knobAt (25, at (s++, 1, 2), "Reverb");
 
-    const int n = surroundView() ? 3 : 2;
+    static const int order[] = { kGroupDecay, kGroupDuck, kGroupMotion, kGroupSurround };
+    const int n = surroundView() ? 4 : 3;
     const double x0 = parts[s].x0;
-    double w[3] = {};
+    double w[4] = {};
     for (int i = 0; i < n; ++i)
     {
         double tw, th0;
         gfx->useFont (fCaps);
-        gfx->measure (groupName (i), tw, th0);
-        w[i] = tw / sc + (i == kGroupDuck ? 42 : 24);
+        gfx->measure (groupName (order[i]), tw, th0);
+        w[i] = tw / sc + (order[i] == kGroupDuck ? 42 : 24);
     }
     double x = x0 + 2;
     for (int i = 0; i < n; ++i)
     {
-        hits.push_back ({ x, hy - 10, x + w[i], hy + 10, 420 + i });
-        if (i == kGroupDuck)
+        hits.push_back ({ x, hy - 10, x + w[i], hy + 10, 420 + order[i] });
+        if (order[i] == kGroupDuck)
         {
             const double px = x + w[i] - 19;
             hits.push_back ({ px - 9, hy - 10, px + 9, hy + 10, 231 });
@@ -1592,6 +1598,12 @@ void HexGui::layoutAdvanced (double)
         knobAt (4, at (s, 1, 4), "Multiplier");
         knobAt (5, at (s, 2, 4), "High Freq");
         knobAt (6, at (s, 3, 4), "Multiplier");
+    }
+    else if (groupTab == kGroupMotion)
+    {
+        knobAt (78, at (s, 0, 3), "Spin");
+        knobAt (79, at (s, 1, 3), "Wander");
+        knobAt (80, at (s, 2, 3), "Depth");
     }
     else if (groupTab == kGroupDuck)
     {
@@ -1623,7 +1635,7 @@ void HexGui::drawAdvanced (double)
     {
         const double cx = (h.x0 + h.x1) / 2, cy = (h.y0 + h.y1) / 2;
         const bool hov = hot == h.id;
-        if (h.id >= 420 && h.id < 423)
+        if (h.id >= 420 && h.id < 424)
         {
             const bool sel = h.id - 420 == groupTab;
             const double tx = cx - (h.id - 420 == kGroupDuck ? 9 : 0);

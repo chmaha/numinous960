@@ -16,13 +16,14 @@ Twelve sections in nine colours: Halls 1 and 2, Stage and Hall, Chambers, Stage 
 
 ## Controls
 
-The same as Sublime7 and Fabled480:
+The same as Sublime7 and Fabled480, plus Motion:
 
 - **Decay Time**, 0.02 to 30 s, with low and high multipliers. It starts at the preset's own time; double-click to return to it.
 - **Early / Late** balance, 32 early-reflection **patterns**, separate roll-offs, and pre-delay with tempo sync.
 - **Very Low Freq**: the reverb below about 80 Hz (Off, -20 to +10 dB; 0 dB is the preset unchanged).
 - **Delay** copies feeding the late reverb, free or synced to the tempo.
 - **Ducker** on the tail or the whole reverb, from the main input or the sidechain.
+- **Motion**: Spin, Wander and Depth add slow random movement to the tail. On gently by default; Depth at 0 turns it off.
 - **Master Equaliser**: lo cut, three shelf/bell bands and hi cut.
 - **Surround** from quad and 5.1 up to 9.1.6, with a decorrelated reverb for each speaker pair.
 - Preset files, a dark and a light theme, program automation, and Large Blocks, Low CPU and Half Rate modes.

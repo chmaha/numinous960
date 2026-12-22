@@ -10,7 +10,7 @@ Numinous960 is GPL-3.0-or-later (see LICENSE). It includes or builds on:
 - **Fira Sans**, **Doto** and **Liberation Sans**, SIL Open Font License 1.1 (licence texts beside the fonts): `resources/fonts`. The title lettering is outlines of League Spartan Bold (SIL OFL 1.1, `resources/fonts/leaguespartan/OFL.txt`), made by `tools/title.py`.
 - **Radix Colors** 3.0.0, MIT licence (text below): the accent colours in `src/gui/AmbienceGui.cpp`. https://www.radix-ui.com/colors
 - **Vapor960** (`src/vapor`, `resources/vapor/Vapor960.irdata`) is by chmaha, GPL-3.0-or-later. Its programs are based on measurements of 960L impulses; no audio is stored. Vapor960 is not affiliated with or endorsed by Lexicon or Harman. These names belong to their owners.
-- Numinous960 is by chmaha and builds on Sublime7 and Fabled480 by chmaha. Weave, the interface, the processing after the convolution (VLF layer, tone, gate, width, Master Equaliser) and surround are by chmaha.
+- Numinous960 is by chmaha and builds on Sublime7 and Fabled480 by chmaha. Weave, the interface, the processing after the convolution (VLF layer, Motion, Master Equaliser) and surround are by chmaha.
 
 ## Radix Colors licence
 

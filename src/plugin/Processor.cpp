@@ -158,6 +158,7 @@ void NuminousProcessor::configurePlanes (int block, int convBlock, int chunk, bo
         pl.engine.prepare (convolutionRate.load(), convBlock, chunk > 0 ? (half ? chunk / 2 : chunk) : 0);
         pl.post.prepare (fs, p);
         pl.post.reset (settings);
+        pl.motion.prepare (fs, p, lay.planes[(size_t) p].mono());
         pl.wet.setSize (2, block);
         pl.wetLate.setSize (4, block);
         pl.send.setSize (2, block);
@@ -304,6 +305,7 @@ double NuminousProcessor::getTailLengthSeconds() const
 {
     double extra = 0.0;
     if (lay.surround) extra += 0.15;
+    if (motionDepth() > 0.0f) extra += 0.3;
     const double latency = chunkSize.load() / std::max (1.0, currentSampleRate.load());
     if (auto ir = getCurrentIR())
         return ir->length() / std::max (1.0, ir->sampleRate) + extra + latency;
@@ -589,6 +591,7 @@ void NuminousProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer&)
     const bool ducking = ducker.gains (keyL, keyR, g, n, readDuckSettings());
 
     const auto settings = readPostSettings();
+    const auto motion = readMotionSettings();
     float vlfPeak = 0.0f;
     for (int p = 0; p < np; ++p)
     {
@@ -596,6 +599,7 @@ void NuminousProcessor::processBlock (AudioBuffer<float>& buffer, MidiBuffer&)
         const auto streams = pl.streams();
         float* wetL = streams.l (0);
         float* wetR = streams.r (0);
+        pl.motion.process (streams.l (1), streams.r (1), n, motion);
         if (ducking)
             for (int s = duckLate ? 1 : 0; s < WetStreams::kNumStreams; ++s)
             {
@@ -784,7 +788,7 @@ bool NuminousProcessor::lateDuckActive() const
 
 bool NuminousProcessor::lateSplitWanted() const
 {
-    return lateDuckActive() || metersShown.load() > 0;
+    return lateDuckActive() || motionDepth() > 0.0f || metersShown.load() > 0;
 }
 
 void NuminousProcessor::updateLateLayout()
@@ -800,6 +804,15 @@ void NuminousProcessor::setMetersShown (bool shown)
 {
     metersShown += shown ? 1 : -1;
     updateLateLayout();
+}
+
+MotionSettings NuminousProcessor::readMotionSettings() const
+{
+    MotionSettings m;
+    m.spinHz = param (SkyID::motionSpin);
+    m.wanderMs = param (SkyID::motionWander);
+    m.depth = motionDepth();
+    return m;
 }
 
 DuckSettings NuminousProcessor::readDuckSettings() const
@@ -1137,7 +1150,7 @@ void NuminousProcessor::parameterChanged (const String& id, float)
     }
     if (isIRParameter (id))
         requestRebuild();
-    if (id == SkyID::duckOn || id == SkyID::duckMode)
+    if (id == SkyID::duckOn || id == SkyID::duckMode || id == SkyID::motionDepth)
         updateLateLayout();
 }
 

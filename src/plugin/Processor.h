@@ -16,6 +16,7 @@
 #include "dsp/IRDesigner.h"
 #include "dsp/PostProcessing.h"
 #include "numinous/Ducker.h"
+#include "numinous/Motion.h"
 #include "numinous/Post.h"
 #include "numinous/Surround.h"
 
@@ -100,6 +101,7 @@ public:
     void setWeaveFast (bool on) { weaveFast = on; }
     int getChunkSize() const { return chunkSize.load(); }
     void setWeaveForChecks (bool on);
+    static inline std::atomic<bool> motionForChecks { true };
     bool isUnderSampling() const { return underSampling.load(); }
     void setUnderSampling (bool on);
 
@@ -122,6 +124,7 @@ private:
     {
         concert7::ConvolutionEngine engine;
         Post post;
+        TailMotion motion;
         juce::AudioBuffer<float> wet, wetLate, send, delayed;
         juce::AudioBuffer<float> halfSend, halfWet, chunkIn, chunkOut;
         std::array<concert7::HalfbandDecimator, 2> decimators;
@@ -152,6 +155,8 @@ private:
     std::atomic<int> requestedLateSplit { -1 }, metersShown { 0 };
     PostSettings readPostSettings() const;
     bool lateDuckActive() const;
+    MotionSettings readMotionSettings() const;
+    float motionDepth() const { return motionForChecks.load() ? param (SkyID::motionDepth) * 0.01f : 0.0f; }
     float param (const char* id) const { return apvts.getRawParameterValue (id)->load(); }
 
     juce::SharedResourcePointer<Shared> shared;

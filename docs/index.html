@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Numinous960 · free true stereo and surround convolution reverb</title>
+<meta name="description" content="Numinous960 is a free, open source true stereo and surround convolution reverb with Weave (VST3, CLAP, AU): 115 presets based on measurements of 960L impulses, never exactly the same twice, with decay rebuilding, a Master Equaliser and surround up to 9.1.6.">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/site.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="cluster" viewBox="0 0 32 32">
+    <circle cx="15" cy="14" r="3.1" fill="currentColor"/><circle cx="5" cy="13" r="2.1" fill="currentColor"/>
+    <circle cx="7.5" cy="19.5" r="1.7" fill="currentColor"/><circle cx="23" cy="9" r="2.3" fill="currentColor"/>
+    <circle cx="27" cy="17" r="1.8" fill="currentColor"/><circle cx="20" cy="22.5" r="2.2" fill="currentColor"/>
+    <circle cx="13" cy="26" r="1.6" fill="currentColor"/>
+  </symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><svg class="mark7" aria-hidden="true"><use href="#cluster"/></svg><b>Numinous<svg class="num" viewBox="0 -935 2104 935" role="img" aria-label="960"><defs><linearGradient id="gn" gradientUnits="userSpaceOnUse" x1="0" y1="840" x2="0" y2="0"><stop offset="0" stop-color="var(--ac)"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><path transform="scale(1 -1)" fill="url(#gn)" d="M30 560Q30 617 47 664Q65 711 94 743Q124 775 164 797Q204 819 247 830Q290 840 336 840Q427 840 503 803Q578 767 622 702Q665 638 665 560Q665 507 658 465Q650 424 631 384Q612 343 593 313Q573 283 535 231L341 0H109L352 283Q331 271 293 271Q258 271 222 282Q186 294 152 318Q117 342 90 375Q63 409 46 457Q30 505 30 560ZM218 560Q218 505 255 469Q292 432 345 432Q397 432 434 469Q470 505 470 560Q470 614 435 650Q400 685 345 685Q291 685 254 649Q218 614 218 560ZM713 265Q713 318 720 360Q728 401 747 442Q766 482 785 512Q805 542 843 594L1037 825H1269L1026 542Q1047 554 1085 554Q1120 554 1156 543Q1192 531 1226 507Q1261 483 1288 450Q1315 417 1332 368Q1348 320 1348 265Q1348 208 1331 161Q1313 114 1283 82Q1254 50 1214 28Q1174 5 1131 -5Q1088 -15 1042 -15Q951 -15 875 22Q800 59 756 123Q713 187 713 265ZM908 265Q908 211 943 176Q979 140 1033 140Q1088 140 1124 176Q1160 211 1160 265Q1160 320 1124 357Q1087 393 1033 393Q981 393 945 357Q908 320 908 265ZM1406 412Q1406 496 1424 566Q1442 637 1473 687Q1504 736 1547 771Q1590 806 1639 823Q1688 840 1742 840Q1795 840 1844 823Q1894 806 1936 771Q1979 736 2010 687Q2042 637 2059 566Q2077 496 2077 412Q2077 323 2059 250Q2041 178 2010 129Q1979 81 1936 47Q1893 14 1844 0Q1796 -15 1742 -15Q1688 -15 1639 0Q1590 14 1547 47Q1504 81 1473 129Q1442 178 1424 250Q1406 323 1406 412ZM1596 412Q1596 281 1634 216Q1672 150 1742 150Q1811 150 1849 216Q1887 281 1887 412Q1887 537 1848 606Q1810 675 1742 675Q1673 675 1635 605Q1596 536 1596 412Z"/></svg></b><span>Convolution Reverb<small>with Weave technology</small></span></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#tour">Tour</a>
+      <a href="#advanced">Advanced</a>
+      <a href="#programs">Presets</a>
+      <a href="#surround">Surround</a>
+      <a href="#download">Download</a>
+    </nav>
+    <div class="swatches" role="group" aria-label="Colour"></div>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Free &amp; open source &middot; VST3 &middot; CLAP &middot; AU &middot; Linux, macOS, Windows</div>
+    <h1>115 reverbs,<br><em>shaped your way.</em></h1>
+    <p class="lead">Numinous960 plays 115 presets based on measurements of 960L impulses, from closets to huge halls and effect spaces, in true stereo, as soon as it is installed. With <b>Weave</b> they are never exactly the same twice. Then it goes further than playback: rebuild any preset to a new decay time, rebalance early and late, swap in another reflection pattern, set how much of the very low end rings, duck the reverb under the input, and finish with a five-band Master Equaliser. On a surround track every speaker pair gets its own decorrelated reverb, up to 9.1.6.</p>
+    <div class="cta">
+      <a class="btn primary" href="#download">Download</a>
+      <a class="btn ghost" href="Numinous960-Manual.pdf">Read the manual</a>
+      <a class="btn ghost" href="https://github.com/chmaha/numinous960">Source on GitHub</a>
+    </div>
+    <div class="hero-shot">
+      <div class="shot"><img src="img/blue/hero.webp" data-shot="hero" alt="Numinous960 with the Advanced Controls open on the Master Equaliser" width="1592" height="870"></div>
+    </div>
+    <ul class="stats">
+      <li><b>115</b><span>true stereo presets</span></li>
+      <li><b>0.02&ndash;30&nbsp;s</b><span>decay, rebuilt from the response</span></li>
+      <li><b>0</b><span>samples of latency</span></li>
+      <li><b>9.1.6</b><span>surround</span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="features" class="alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Features</div>
+      <h2>Every preset, fully adjustable</h2>
+      <p>The main screen follows the sound from the first reflections to the output. Everything else is one click away in the Advanced Controls.</p>
+    </div>
+    <div class="grid">
+      <div class="card wide">
+        <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c1.7-5 3.3-5 5 0s3.3 5 5 0 3.3-5 5 0 3.3 5 5 0M2 12c1.7 5 3.3 5 5 0s3.3-5 5 0 3.3 5 5 0 3.3-5 5 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+        <h3>Weave: convolution that is never the same twice</h3>
+        <p>Plain convolution freezes one moment of a reverb. Every preset here has eight takes that differ slightly. Weave moves between them, early reflections and tail together, once a second and picked at random. Held notes gain a faint shimmer; level and tone stay put. Always on, nothing to set.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <h3>115 presets, ready to play</h3>
+        <p><a href="https://chmaha.github.io/vapor/">Vapor960</a> is included: presets based on measurements of 960L impulses. No audio is stored; the plugin generates each preset when you choose it.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <h3>Decay rebuilt, not stretched</h3>
+        <p>Decay Time reshapes the response band by band to any time from 0.02 to 30 s, with low and high multipliers, and a double-click returns to the preset's own time.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Early, late and very low</h3>
+        <p>One slider balances early reflections against the tail, Pattern chooses among 32 sets of early reflections, and Very Low Freq sets the weight of the reverb below about 80&nbsp;Hz.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16c3 0 4-8 9-8s6 8 9 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <h3>Motion</h3>
+        <p>Spin, Wander and Depth add slow random movement to the reverb tail, on top of Weave. Gentle by default, deeper when you want it, and off with one knob.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <h3>Ducker, delay, EQ</h3>
+        <p>A ducker that can leave the early reflections alone, with sidechain, a delay feeding the reverb, separate roll-offs, tempo sync, and a five-band Master Equaliser.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"/></svg></div>
+        <h3>Surround to 9.1.6</h3>
+        <p>Every speaker pair gets its own decorrelated reverb, with eight propagation modes, crossfeed and per-row wet trim, delay and width.</p>
+      </div>
+      <div class="card">
+        <div class="icon"><svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><use href="#cluster"/></svg></div>
+        <h3>Zero latency, light on CPU</h3>
+        <p>Real-time convolution with no added delay, about 3&nbsp;% of one core in stereo. Large Blocks, Low CPU and Half Rate modes are there when you need them.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="tour">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Tour</div>
+      <h2>Every control on the main screen</h2>
+      <p>Hover a number or a description to find it in the screenshot. Every control also has a tooltip in the plugin.</p>
+    </div>
+    <div class="tour">
+      <figure class="annotated shot" id="main-tour">
+        <img src="img/blue/main.webp" data-shot="main" alt="Annotated Numinous960 main window" width="1592" height="618">
+        <span class="mark" data-n="1" style="left:46.8%;top:12.6%">1</span>
+        <span class="mark" data-n="2" style="left:67.8%;top:12.6%">2</span>
+        <span class="mark" data-n="3" style="left:87.7%;top:12.9%">3</span>
+        <span class="mark" data-n="4" style="left:92.9%;top:11.9%">4</span>
+        <span class="mark" data-n="5" style="left:96.7%;top:11.9%">5</span>
+        <span class="mark" data-n="6" style="left:18.8%;top:30.8%">6</span>
+        <span class="mark" data-n="7" style="left:20.4%;top:64.6%">7</span>
+        <span class="mark" data-n="8" style="left:12.9%;top:73.3%">8</span>
+        <span class="mark" data-n="9" style="left:43.4%;top:30.8%">9</span>
+        <span class="mark" data-n="10" style="left:39.6%;top:73.3%">10</span>
+        <span class="mark" data-n="11" style="left:65.4%;top:30.8%">11</span>
+        <span class="mark" data-n="12" style="left:69.3%;top:64.6%">12</span>
+        <span class="mark" data-n="13" style="left:59.1%;top:73.3%">13</span>
+        <span class="mark" data-n="14" style="left:82.7%;top:24.2%">14</span>
+        <span class="mark" data-n="15" style="left:17.0%;top:94.7%">15</span>
+        <span class="mark" data-n="16" style="left:51.9%;top:94.7%">16</span>
+        <span class="mark" data-n="17" style="left:83.0%;top:94.7%">17</span>
+      </figure>
+      <ol class="legend" data-for="main-tour">
+        <li data-n="1"><span class="n">1</span><div><b>Section</b><span>Click for the menu of the sections, from Halls to Real Places.</span></div></li>
+        <li data-n="2"><span class="n">2</span><div><b>Preset</b><span>Click for the list of presets in the section.</span></div></li>
+        <li data-n="3"><span class="n">3</span><div><b>Previous / next</b><span>The arrows either side of the display step through every preset.</span></div></li>
+        <li data-n="4"><span class="n">4</span><div><b>Save and load</b><span>Saves the preset and every setting as a file, and loads it again.</span></div></li>
+        <li data-n="5"><span class="n">5</span><div><b>Options</b><span>Light theme, colour, how new instances start, Weave style, CPU modes, the settings to keep on program change, the IR pack, and the surround switches.</span></div></li>
+        <li data-n="6"><span class="n">6</span><div><b>Pre-delay</b><span>Delay before the reverb, 0 to 500 ms.</span></div></li>
+        <li data-n="7"><span class="n">7</span><div><b>Tempo sync</b><span>Locks the pre-delay to the host tempo; the knob then picks a note value, 1/64 to 1/2.</span></div></li>
+        <li data-n="8"><span class="n">8</span><div><b>Early / Late</b><span>Left of centre cuts the tail, right cuts the early reflections. The centre plays the preset unchanged.</span></div></li>
+        <li data-n="9"><span class="n">9</span><div><b>Decay Time</b><span>Rebuilds the response to 0.02 to 30 s. Double-click for the preset's own time.</span></div></li>
+        <li data-n="10"><span class="n">10</span><div><b>Very Low Freq</b><span>Level of the reverb below about 80 Hz, Off or &minus;20 to +10 dB. At 0 dB the preset is unchanged.</span></div></li>
+        <li data-n="11"><span class="n">11</span><div><b>Mix</b><span>Balance between the dry signal and the reverb, on a smooth law that keeps the louder side at unity.</span></div></li>
+        <li data-n="12"><span class="n">12</span><div><b>Lock</b><span>Keeps Mix and Output when you change preset.</span></div></li>
+        <li data-n="13"><span class="n">13</span><div><b>Output</b><span>Level of the whole plugin output, &minus;24 to +12 dB.</span></div></li>
+        <li data-n="14"><span class="n">14</span><div><b>Levels</b><span>In, early reflections, late tail, VLF and out on one dB scale; per speaker row on surround tracks.</span></div></li>
+        <li data-n="15"><span class="n">15</span><div><b>Advanced Controls</b><span>Opens the page with reflections, delay, roll-off, decay multipliers, ducker, motion and surround.</span></div></li>
+        <li data-n="16"><span class="n">16</span><div><b>Expand / collapse</b><span>Shows or hides the panel below the main window.</span></div></li>
+        <li data-n="17"><span class="n">17</span><div><b>Master Equaliser</b><span>Opens the five-band EQ; the power icon switches it on and off.</span></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="advanced" class="alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Advanced Controls</div>
+      <h2>Shape it further</h2>
+      <p>One page of advanced controls and a Master Equaliser below the main window. The section on the right switches between decay multipliers, ducker, motion and surround.</p>
+    </div>
+    <div data-tabs>
+      <div class="tabs" role="tablist" aria-label="Advanced pages">
+        <button role="tab" id="t-advanced" aria-controls="p-advanced" aria-selected="true">Advanced</button>
+        <button role="tab" id="t-ducker" aria-controls="p-ducker" aria-selected="false" tabindex="-1">Ducker</button>
+        <button role="tab" id="t-motion" aria-controls="p-motion" aria-selected="false" tabindex="-1">Motion</button>
+        <button role="tab" id="t-surround" aria-controls="p-surround" aria-selected="false" tabindex="-1">Surround</button>
+        <button role="tab" id="t-eq" aria-controls="p-eq" aria-selected="false" tabindex="-1">Master EQ</button>
+      </div>
+      <div role="tabpanel" id="p-advanced" aria-labelledby="t-advanced">
+        <div class="shot"><img src="img/blue/panel-advanced.webp" data-shot="panel-advanced" alt="Advanced Controls with the decay multipliers" width="1592" height="252"></div>
+        <ul class="kv">
+          <li><b>Reflections</b>Pattern plays another reflection pattern, 0 to 31; Preset keeps this preset's own.</li>
+          <li><b>Delay</b>Delayed copies feeding the late reverb: Off to 0 dB, 100 to 1000 ms. The metronome locks the time to the host tempo.</li>
+          <li><b>Roll-off</b>High cuts on the early reflections and on the reverb tail, 80 Hz to Off.</li>
+          <li><b>Decay Multipliers</b>Decay of the low and high bands relative to Decay Time, 0.2 to 4&times;, with the crossover of each.</li>
+        </ul>
+      </div>
+      <div role="tabpanel" id="p-ducker" aria-labelledby="t-ducker" hidden>
+        <div class="shot"><img src="img/blue/panel-ducker.webp" data-shot="panel-ducker" alt="Advanced Controls with the ducker" width="1592" height="252"></div>
+        <ul class="kv">
+          <li><b>Threshold, Ratio</b>The reverb is turned down while the input is above the threshold (&minus;60 to 0 dB), by a ratio of 1:1 to 20:1.</li>
+          <li><b>Release, Trim</b>How fast the reverb returns, 20 ms to 3 s, and a level of &plusmn;12 dB to make up for the ducking.</li>
+          <li><b>GR and its menu</b>Gain reduction. Its menu chooses Late (the tail and VLF duck, the early reflections stay) or Wet (the whole reverb), the main or sidechain input, and an attack of 0 to 250 ms.</li>
+        </ul>
+      </div>
+      <div role="tabpanel" id="p-motion" aria-labelledby="t-motion" hidden>
+        <div class="shot"><img src="img/blue/panel-motion.webp" data-shot="panel-motion" alt="Advanced Controls with Motion" width="1592" height="252"></div>
+        <ul class="kv">
+          <li><b>Spin</b>How fast the reverb tail moves, 0.05 to 8 Hz.</li>
+          <li><b>Wander</b>The time range of the movement, 0 to 5 ms.</li>
+          <li><b>Depth</b>How strongly the movement is applied, Off to 100 %. Presets start at 25 %; at Off the tail stands still.</li>
+        </ul>
+      </div>
+      <div role="tabpanel" id="p-surround" aria-labelledby="t-surround" hidden>
+        <div class="shot"><img src="img/blue/panel-surround.webp" data-shot="panel-surround" alt="Advanced Controls with the surround section" width="1592" height="252"></div>
+        <ul class="kv">
+          <li><b>Propagation</b>How the reverb of each speaker pair spreads into the others: eight modes from Full Surround to Propagation Off.</li>
+          <li><b>Crossfeed, Crossfeed Delay</b>Level of the reverb sent between speaker pairs, Off to +3 dB, delayed 0 to 100 ms.</li>
+          <li><b>In the options menu</b>Crossfeed To Centre, Mono Input To Centre (instead of a phantom centre) and Flip Side / Rear.</li>
+        </ul>
+      </div>
+      <div role="tabpanel" id="p-eq" aria-labelledby="t-eq" hidden>
+        <div class="shot"><img src="img/blue/panel-eq.webp" data-shot="panel-eq" alt="Master Equaliser page" width="1592" height="252"></div>
+        <ul class="kv">
+          <li><b>Lo Cut, Hi Cut</b>High-pass from 20 Hz to 12 kHz and low-pass from 200 Hz to 20 kHz.</li>
+          <li><b>Low, High</b>Shelf or bell, with Gain (&plusmn;18 dB), Frequency (20 Hz to 20 kHz) and Q.</li>
+          <li><b>Mid</b>Bell from 20 Hz to 20 kHz, &plusmn;18 dB, Q 0.1 to 4. Moving any control switches its band on.</li>
+        </ul>
+      </div>
+    </div>
+    <h3 class="light-head">A colour for every section, dark or light</h3>
+    <p>On <b>Auto</b> the plugin takes the colour of the preset's section, one of nine: blue Halls, purple Chambers, green Rooms, teal Ambience, red Effect Spaces and so on. Or choose one colour in the gear menu and it stays. <b>Light Theme</b> works with all of them, and every instance follows.</p>
+    <div class="colour-pick"><span>Try them here, and the whole page follows:</span><div class="swatches" role="group" aria-label="Colour"></div><b data-colour-name>Blue</b></div>
+    <div class="shot"><img src="img/blue/light.webp" data-shot="light" alt="Numinous960 with the light theme in the chosen colour" width="1592" height="870" loading="lazy"></div>
+  </div>
+</section>
+
+<section id="programs">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Presets</div>
+      <h2>115 presets in twelve sections</h2>
+      <p>Pick a section in the display, then step through with the arrows. Every preset is true stereo: left and right each feed both outputs.</p>
+    </div>
+    <div class="cats">
+      <div class="card cat" style="--ac:#70b8ff"><div class="count">10</div><h3>Halls 1</h3><p>Large to small halls, a jazz hall, two churches and a parking garage.</p><div class="bar"><i style="width:100%"></i></div></div>
+      <div class="card cat" style="--ac:#70b8ff"><div class="count">10</div><h3>Halls 2</h3><p>Choir and vocal halls, bright halls, an echo hall and deep, heavy ones.</p><div class="bar"><i style="width:100%"></i></div></div>
+      <div class="card cat" style="--ac:#b1a9ff"><div class="count">10</div><h3>Stage and Hall</h3><p>Halls with the stage in front, a recital hall, a front row seat and a school hall.</p><div class="bar"><i style="width:100%"></i></div></div>
+      <div class="card cat" style="--ac:#d19dff"><div class="count">10</div><h3>Chambers</h3><p>From Mini Chamber to Huge Chamber, bright and dark, for snare and vocals.</p><div class="bar"><i style="width:100%"></i></div></div>
+      <div class="card cat" style="--ac:#ff92ad"><div class="count">10</div><h3>Stage and Chamber</h3><p>Chambers with the stage in front, two churches, a pulpit, and chambers for guitar and drums.</p><div class="bar"><i style="width:100%"></i></div></div>
+      <div class="card cat" style="--ac:#3dd68c"><div class="count">10</div><h3>Rooms</h3><p>Large to very small rooms, wooden and bright ones, and a music club.</p><div class="bar"><i style="width:100%"></i></div></div>
+      <div class="card cat" style="--ac:#b0b4ba"><div class="count">10</div><h3>Plates 1</h3><p>Large to small plates, and plates for drums, percussion and vocals.</p><div class="bar"><i style="width:100%"></i></div></div>
+      <div class="card cat" style="--ac:#b0b4ba"><div class="count">5</div><h3>Plates 2</h3><p>Clear, Snare, Thin, Fat and Echo Plate.</p><div class="bar"><i style="width:50%"></i></div></div>
+      <div class="card cat" style="--ac:#0bd8b6"><div class="count">10</div><h3>Ambience</h3><p>The sound of a space without a long tail, from tight to very large, and a gated one.</p><div class="bar"><i style="width:100%"></i></div></div>
+      <div class="card cat" style="--ac:#ff9592"><div class="count">10</div><h3>Effect Spaces</h3><p>Gates, oil drums, Swirl, Scattered Echoes, Reverse Grains and Ghost Echo.</p><div class="bar"><i style="width:100%"></i></div></div>
+      <div class="card cat" style="--ac:#dbb594"><div class="count">10</div><h3>Real Places 1</h3><p>Closets, living rooms, a parlor, a poolroom and bathrooms.</p><div class="bar"><i style="width:100%"></i></div></div>
+      <div class="card cat" style="--ac:#dbb594"><div class="count">10</div><h3>Real Places 2</h3><p>A car, a hospital hallway, a kitchen, a stone cell, a warehouse. And Endless Tail, 30 s long.</p><div class="bar"><i style="width:100%"></i></div></div>
+    </div>
+    <div class="engine-notes preset-notes">
+      <div><b>Changing preset</b><span>Loads the new preset with every control at its starting value, except the groups you keep: Mix and Output stay put while the padlock is closed, and surround settings belong to the session.</span></div>
+      <div><b>Untouched until you change it</b><span>A preset just loaded plays its original response, with Weave and gentle Motion on top. Only when you change Decay Time, a multiplier or a pattern is the response rebuilt, in the background, and crossfaded in.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="surround" class="alt">
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow">Surround</div>
+      <h2>From stereo to 9.1.6</h2>
+      <p class="intro">Put Numinous960 on a surround track and every speaker pair gets its own true stereo reverb, with single speakers such as the centre on mono reverbs, all decorrelated so the result stays wide and folds down cleanly.</p>
+      <ul class="ticks">
+        <li><b>Up to 16 channels</b> in VST3 and CLAP, from LCR and quad to 7.1.4 and 9.1.6.</li>
+        <li><b>Narrower inputs</b>: a mono, stereo or smaller layout into a wider bus.</li>
+        <li><b>Eight propagation modes</b>: Full Surround, True-Stereo Planes (with or without LCR), All Except L/R, three Clustered modes and Propagation Off.</li>
+        <li><b>Crossfeed</b> between speaker pairs, with delay and an optional feed into the centre.</li>
+        <li><b>Per-row wet trim, delay and width</b> for the front, centre, wide, side, rear and height rows, with meters for every row.</li>
+        <li><b>LFE passes through</b> untouched, and <b>Flip Side / Rear</b> handles hosts that order those channels the other way round.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="layouts" aria-label="Supported layouts">
+        <span>Stereo</span><span>LCR</span><span>Quad</span><span>5.0</span><span>5.1</span><span>6.0</span><span>7.0</span><span>7.1</span><span>5.1.2</span><span>5.0.4</span><span>5.1.4</span><span>7.0.2</span><span>7.1.2</span><span>7.0.4</span><span>7.1.4</span><span>7.0.6</span><span>7.1.6</span><span>9.0.4</span><span>9.1.4</span><span>9.0.6</span><span>9.1.6</span>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="shots2">
+      <figure><div class="shot"><img src="img/blue/main-surround.webp" data-shot="main-surround" alt="Main window on a 7.1.4 track, with one meter row per speaker row" width="1592" height="618"></div><figcaption>On a surround track the Levels card shows one meter per speaker row.</figcaption></figure>
+      <figure><div class="shot"><img src="img/blue/main-surround-wet.webp" data-shot="main-surround-wet" alt="Wet Trim view with a slider for each speaker row" width="1592" height="618"></div><figcaption>The Wet Trim, Wet Delay and Wet Width views turn the rows into sliders.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="download" class="dl">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Download</div>
+      <h2>Get Numinous960</h2>
+      <p>Version <span data-release="version">1.0.0</span> &middot; free, GPL-3.0-or-later</p>
+    </div>
+    <div class="grid dl-grid">
+      <div class="card dl-card">
+        <h3>Linux</h3>
+        <p class="fmt">VST3 &middot; CLAP &middot; x86-64</p>
+        <p>Unpack it and run <code>./install.sh</code> in the folder. Add <code>--system</code> (with sudo) for all users, or <code>--uninstall</code> to remove.</p>
+        <a class="btn primary" data-asset="linux-x86_64.tar.gz" href="https://github.com/chmaha/numinous960/releases/download/v1.0.0/Numinous960-1.0.0-linux-x86_64.tar.gz">Download for Linux</a>
+        <span class="size" data-size="linux-x86_64.tar.gz">19 MB</span>
+      </div>
+      <div class="card dl-card">
+        <h3>Windows</h3>
+        <p class="fmt">VST3 &middot; CLAP &middot; 64-bit</p>
+        <p>Run the installer and choose your formats. It is not signed: if Windows warns, choose More info, then Run anyway.</p>
+        <a class="btn primary" data-asset="windows-x64.exe" href="https://github.com/chmaha/numinous960/releases/download/v1.0.0/Numinous960-1.0.0-windows-x64.exe">Download for Windows</a>
+        <span class="size" data-size="windows-x64.exe">18 MB</span>
+      </div>
+      <div class="card dl-card">
+        <h3>macOS</h3>
+        <p class="fmt">VST3 &middot; CLAP &middot; AU &middot; Apple silicon and Intel, 10.15+</p>
+        <p>Open the installer and choose your formats. It is not signed: if macOS blocks it, go to System Settings &rarr; Privacy &amp; Security &rarr; Open Anyway.</p>
+        <a class="btn primary" data-asset="macos.pkg" href="https://github.com/chmaha/numinous960/releases/download/v1.0.0/Numinous960-1.0.0-macos.pkg">Download for macOS</a>
+        <span class="size" data-size="macos.pkg">32 MB</span>
+      </div>
+    </div>
+    <p class="note">The <a href="Numinous960-Manual.pdf">PDF manual</a> covers installation and every control. Every release is on the <a href="https://github.com/chmaha/numinous960/releases">releases page</a>, and the source is on <a href="https://github.com/chmaha/numinous960">GitHub</a>.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Numinous960 <span data-release="version">1.0.0</span> &middot; free software under the GNU GPL, version 3 or later</span>
+    <p class="credits">Numinous960 is by chmaha and builds on <a href="https://chmaha.github.io/sublime7/">Sublime7</a> and <a href="https://chmaha.github.io/fabled480/">Fabled480</a>. The convolution engine, decay rebuilding, roll-offs and delay are based on Concert7 by pschopen (GPL-3.0-or-later), with FFTConvolver by HiFi-LoFi. Weave, <a href="https://chmaha.github.io/vapor/">Vapor</a>, surround, the ducker, Motion, the Master Equaliser and the interface are by chmaha. Vapor960 is based on measurements of 960L impulses; no audio is stored. Numinous960 and Vapor960 are not affiliated with or endorsed by Lexicon or Harman. Built with JUCE and clap-juce-extensions; fonts Fira Sans, Doto, Liberation Sans and League Spartan under the SIL Open Font License; colours from Radix Colors (MIT). VST is a registered trademark of Steinberg Media Technologies GmbH. Claude generated some of this code. Full notices are in the manual and in every download.</p>
+  </div>
+</footer>
+</body>
+</html>

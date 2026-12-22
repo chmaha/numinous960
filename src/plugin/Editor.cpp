@@ -33,6 +33,7 @@ const char* idOf (int k)
         case 59: return SkyID::eqHighOn;       case 60: return SkyID::eqHighShelf;   case 61: return SkyID::eqHighFreq;
         case 62: return SkyID::eqHighGain;     case 63: return SkyID::eqHighQ;       case 64: return SkyID::eqHiCutOn;
         case 65: return SkyID::eqHiCutFreq;    case 81: return SkyID::duckMode;
+        case 78: return SkyID::motionSpin;     case 79: return SkyID::motionWander;  case 80: return SkyID::motionDepth;
         case ambience::GuiSurround::kMode: return SurID::mode;
         case ambience::GuiSurround::kXfeed: return SurID::xfeed;
         case ambience::GuiSurround::kXdelay: return SurID::xdelay;

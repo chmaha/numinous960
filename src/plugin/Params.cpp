@@ -190,6 +190,12 @@ AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
     layout.add (std::make_unique<AudioParameterChoice> (ParameterID { SkyID::duckMode, 1 }, "Duck Mode",
                                                         StringArray { "Late (reverb and VLF)", "Wet (whole reverb)" }, 0));
 
+    // ---- motion
+    layout.add (floatParam (SkyID::motionSpin, "Spin", logRange (0.05f, 8.0f), 0.5f, "Hz", [] (float v, int) { return String (v, 2) + " Hz"; }, numIn));
+    layout.add (floatParam (SkyID::motionWander, "Wander", skewedRange (0.0f, 5.0f, 1.5f), 1.0f, "ms", [] (float v, int) { return String (v, 2) + " ms"; }, msIn));
+    layout.add (floatParam (SkyID::motionDepth, "Depth", NormalisableRange<float> (0.0f, 100.0f), 25.0f, "%",
+                            [] (float v, int) { return v <= 0.0f ? String ("Off") : String (v, v < 10.0f ? 1 : 0) + " %"; }, offIn (0.0f)));
+
     // ---- master EQ
     layout.add (boolParam (SkyID::eqOn, "Master EQ", false));
     layout.add (boolParam (SkyID::eqLoCutOn, "EQ Lo Cut On", false));
@@ -243,6 +249,7 @@ ParamGroup groupOf (const String& id)
     static const std::map<String, G> own {
         { SkyID::duckOn, G::Ducker }, { SkyID::duckRatio, G::Ducker }, { SkyID::duckTrim, G::Ducker },
         { SkyID::duckAttack, G::Ducker }, { SkyID::duckMode, G::Ducker }, { SkyID::vlfLevel, G::Levels },
+        { SkyID::motionSpin, G::Modulation }, { SkyID::motionWander, G::Modulation }, { SkyID::motionDepth, G::Modulation },
     };
     if (const auto it = own.find (id); it != own.end()) return it->second;
     if (id.startsWith ("meq")) return G::EQ;

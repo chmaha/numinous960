@@ -32,11 +32,11 @@ std::string upper (std::string s)
 enum Fonts { fKnobBig = 1, fLabel, fValue, fCaps, fTick, fPill, fLcd, fBig, fSmall, fUi, fTab, fLcdSmall, fLcdTiny };
 
 enum Pages { kAdvTab = 0, kEqTab };
-enum Groups { kGroupDecay = 0, kGroupDuck, kGroupSurround };
+enum Groups { kGroupDecay = 0, kGroupDuck, kGroupSurround, kGroupMotion };
 constexpr int kMeterBase = GuiMeters::kBase;
 struct KeepGroup { int group; const char* name; };
 const KeepGroup kKeepGroups[] = { { 0, "Decay" }, { 1, "Pre-delay" }, { 2, "Early / Late and VLF" }, { 3, "Mix and output" },
-                                  { 4, "Pattern and roll-offs" }, { 5, "Decay multipliers" }, { 6, "Delay" }, { 8, "Ducker" }, { 9, "Master EQ" } };
+                                  { 4, "Pattern and roll-offs" }, { 5, "Decay multipliers" }, { 6, "Delay" }, { 7, "Motion" }, { 8, "Ducker" }, { 9, "Master EQ" } };
 AmbienceGui::Rgb mixc (AmbienceGui::Rgb a, AmbienceGui::Rgb b, double t) { return { a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t }; }
 AmbienceGui::Rgb mulc (AmbienceGui::Rgb a, double m) { return { std::min (1.0, a.r * m), std::min (1.0, a.g * m), std::min (1.0, a.b * m) }; }
 double sstep (double t) { t = clampd (t, 0, 1); return t * t * (3 - 2 * t); }

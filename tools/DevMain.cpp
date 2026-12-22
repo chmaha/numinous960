@@ -3,6 +3,7 @@
 
 #include <juce_core/juce_core.h>
 #include <juce_events/juce_events.h>
+#include <juce_dsp/juce_dsp.h>
 #include <atomic>
 #include <chrono>
 #include <iostream>
@@ -736,6 +737,10 @@ int cmdGui (const File& outDir, double rate, int block, float shotScale, bool li
     }
     gui.devShow (true, 0);
     shot ("advanced");
+    gui.devShow (true, 0, 3);
+    setParam (proc, numinous::SkyID::motionDepth, 40.0f);
+    shot ("motion");
+    setParam (proc, numinous::SkyID::motionDepth, 0.0f);
     gui.devShow (true, 0, 1);
     setParam (proc, numinous::SkyID::duckOn, 1.0f);
     setParam (proc, ParamID::duckThreshold, -36.0f);
@@ -1863,6 +1868,287 @@ int cmdBlocks (double rate, int block, double seconds)
     return 0;
 }
 
+int cmdSite (const File& outDir, double rate, int block, float shotScale)
+{
+    namespace O = ambience::GuiOptions;
+    namespace Sky = numinous::SkyID;
+    MessageManager::getInstance();
+    auto feed = [&] (numinous::NuminousProcessor& p, int channels, int blocks) {
+        AudioBuffer<float> b (channels, block);
+        MidiBuffer m;
+        Random r (1);
+        for (int i = 0; i < blocks; ++i)
+        {
+            b.clear();
+            for (int c = 0; c < channels; ++c)
+                for (int s = 0; s < block; ++s) b.setSample (c, s, (channels > 2 && c == 3 ? 0.0f : 0.3f / (channels > 2 ? 1 + c : 1)) * (r.nextFloat() * 2.0f - 1.0f));
+            p.processBlock (b, m);
+        }
+    };
+    numinous::NuminousProcessor stereo, wide;
+    stereo.setPlayConfigDetails (2, 2, rate, block);
+    AudioProcessor::BusesLayout layout;
+    layout.inputBuses.add (AudioChannelSet::create7point1point4());
+    layout.inputBuses.add (AudioChannelSet::disabled());
+    layout.outputBuses.add (AudioChannelSet::create7point1point4());
+    wide.setBusesLayout (layout);
+    wide.setRateAndBufferSizeDetails (rate, block);
+    std::array<std::unique_ptr<numinous::NuminousEditor>, 2> eds;
+    std::array<numinous::NuminousProcessor*, 2> procs { &stereo, &wide };
+    std::array<int, 2> channels { 2, 12 };
+    for (size_t i = 0; i < 2; ++i)
+    {
+        procs[i]->prepareToPlay (rate, block);
+        settle (*procs[i], block, rate);
+        MessageManager::getInstance()->runDispatchLoopUntil (100);
+        settle (*procs[i], block, rate);
+        eds[i].reset (dynamic_cast<numinous::NuminousEditor*> (procs[i]->createEditor()));
+        eds[i]->tick();
+        settle (*procs[i], block, rate);
+        feed (*procs[i], channels[i], 60);
+    }
+    int written = 0;
+    auto shot = [&] (size_t which, const String& colour, const String& name) {
+        auto& ed = *eds[which];
+        feed (*procs[which], channels[which], 4);
+        ed.tick();
+        ed.setSize (ed.getGui().designWidth(), ed.getGui().designHeight());
+        auto file = outDir.getChildFile (colour).getChildFile (name + ".png");
+        file.getParentDirectory().createDirectory();
+        file.deleteFile();
+        FileOutputStream os (file);
+        PNGImageFormat().writeImageToStream (ed.createComponentSnapshot (ed.getLocalBounds(), true, shotScale), os);
+        ++written;
+    };
+    auto& gui = eds[0]->getGui();
+    auto& sur = eds[1]->getGui();
+    const int saved = stereo.getShared().getColour();
+    const bool savedLight = eds[0]->option (O::kLight);
+    auto everyColour = [&] (std::function<void (const String&)> f) {
+        for (int c = 1; c <= ambience::AmbienceGui::kNumAccents; ++c)
+        {
+            eds[0]->setOption (O::kColour0 + c, true);
+            f (String (ambience::AmbienceGui::accentName (c)).toLowerCase());
+        }
+    };
+    eds[0]->setOption (O::kLight, false);
+    everyColour ([&] (const String& c) {
+        gui.devShow (false, 0);
+        shot (0, c, "main");
+        gui.devShow (true, 0);
+        shot (0, c, "panel-advanced");
+        gui.devShow (true, 0, 3);
+        shot (0, c, "panel-motion");
+        sur.devShow (false, 0);
+        sur.devMeterView (1);
+        shot (1, c, "main-surround");
+        sur.devMeterView (2);
+        shot (1, c, "main-surround-wet");
+        sur.devShow (true, 0, 2);
+        shot (1, c, "panel-surround");
+    });
+    setParam (stereo, Sky::duckOn, 1.0f);
+    setParam (stereo, ParamID::duckThreshold, -36.0f);
+    settle (stereo, block, rate);
+    feed (stereo, 2, 60);
+    gui.devShow (true, 0, 1);
+    everyColour ([&] (const String& c) { shot (0, c, "panel-ducker"); });
+    setParam (stereo, Sky::duckOn, 0.0f);
+    for (const auto& [id, v] : std::initializer_list<std::pair<const char*, float>> {
+             { ParamID::decay, 2.6f }, { Sky::eqOn, 1.0f }, { Sky::eqLoCutOn, 1.0f }, { Sky::eqLoCutFreq, 80.0f }, { Sky::eqLowOn, 1.0f }, { Sky::eqLowGain, -3.0f },
+             { Sky::eqHighOn, 1.0f }, { Sky::eqHighGain, -4.5f }, { Sky::eqHighFreq, 6000.0f }, { Sky::eqMidOn, 1.0f }, { Sky::eqMidFreq, 2500.0f },
+             { Sky::eqMidGain, -2.0f }, { Sky::eqMidQ, 1.2f }, { Sky::eqHiCutOn, 1.0f }, { Sky::eqHiCutFreq, 14000.0f } })
+        setParam (stereo, id, v);
+    settle (stereo, block, rate);
+    feed (stereo, 2, 60);
+    gui.devShow (true, 1);
+    everyColour ([&] (const String& c) { shot (0, c, "hero"); });
+    eds[0]->setOption (O::kLight, true);
+    everyColour ([&] (const String& c) { shot (0, c, "light"); });
+    eds[0]->setOption (O::kLight, savedLight);
+    eds[0]->setOption (O::kColour0 + saved, true);
+    std::cout << "wrote " << written << " pictures to " << outDir.getFullPathName() << std::endl;
+    return 0;
+}
+
+int cmdMotion (int block)
+{
+    int fails = 0;
+    auto fail = [&] (const String& what) { std::cout << "FAIL " << what << std::endl; ++fails; };
+    for (const auto& which : { std::pair { 48000.0, 1.0 }, { 96000.0, 1.0 }, { 48000.0, 0.4 } })
+    {
+        const double fs = which.first, length = which.second;
+        const int n = (int) (6.0 * fs) / block * block;
+        const int lead = (int) (0.5 * fs);
+        Random rng (7);
+        std::vector<float> noiseL ((size_t) n), noiseR ((size_t) n);
+        for (size_t i = 0; i < noiseL.size(); ++i)
+        {
+            const float decay = (float) std::exp (-6.9078 * std::max (0, (int) i - lead) / (length * fs));
+            noiseL[i] = decay * (rng.nextFloat() * 2.0f - 1.0f);
+            noiseR[i] = decay * (rng.nextFloat() * 2.0f - 1.0f);
+        }
+        auto run = [&] (std::vector<float> l, std::vector<float> r, numinous::MotionSettings s, bool linked) {
+            numinous::TailMotion m;
+            m.prepare (fs, 0, linked);
+            for (int at = 0; at < n; at += block) m.process (l.data() + at, r.data() + at, block, s);
+            return Rendered { l, r };
+        };
+        auto bands = [&] (const std::vector<float>& x, size_t from, size_t to) {
+            const int order = 15, size = 1 << order;
+            juce::dsp::FFT fft (order);
+            std::vector<double> e (10, 0.0);
+            for (size_t at = from; at + (size_t) size <= to; at += (size_t) size / 2)
+            {
+                std::vector<float> d ((size_t) size * 2, 0.0f);
+                for (int i = 0; i < size; ++i) d[(size_t) i] = x[at + (size_t) i] * (0.5f - 0.5f * (float) std::cos (2.0 * MathConstants<double>::pi * i / size));
+                fft.performFrequencyOnlyForwardTransform (d.data(), true);
+                for (int b = 0; b < 10; ++b)
+                {
+                    const double lo = 31.25 * std::pow (2.0, b) / std::sqrt (2.0);
+                    for (int k = (int) (lo * size / fs); k < std::min (size / 2, (int) (2.0 * lo * size / fs)); ++k) e[(size_t) b] += (double) d[(size_t) k] * d[(size_t) k];
+                }
+            }
+            return e;
+        };
+        const auto still = run (noiseL, noiseR, { 0.6f, 1.5f, 0.0f }, false);
+        if (still.l != noiseL || still.r != noiseR) fail ("Depth off changes the sound");
+        std::vector<float> flatL ((size_t) n), flatR ((size_t) n), sineL ((size_t) n);
+        for (size_t i = 0; i < flatL.size(); ++i)
+        {
+            flatL[i] = rng.nextFloat() - 0.5f;
+            flatR[i] = rng.nextFloat() - 0.5f;
+            sineL[i] = (float) std::sin (2.0 * MathConstants<double>::pi * 1000.0 * (double) i / fs);
+        }
+        for (const auto s : { numinous::MotionSettings { 0.5f, 1.0f, 0.25f }, { 0.6f, 1.5f, 0.02f }, { 0.6f, 1.5f, 0.3f }, { 0.6f, 1.5f, 1.0f }, { 2.0f, 0.0f, 1.0f }, { 8.0f, 5.0f, 1.0f } })
+        {
+            const auto flat = run (flatL, flatR, s, false);
+            const auto a = bands (flatL, (size_t) fs, (size_t) n), b = bands (flat.l, (size_t) fs, (size_t) n);
+            double worst = 0.0, top = 0.0;
+            for (size_t k = 0; k < 10; ++k)
+            {
+                const double d = 10.0 * std::log10 (b[k] / a[k]);
+                if (k < 9) { if (std::abs (d) > std::abs (worst)) worst = d; }
+                else top = d;
+            }
+            const auto tail = run (noiseL, noiseR, s, false);
+            auto rt = [&] (const std::vector<float>& x) {
+                auto at = [&] (double t) { return energyDb (x, (size_t) (lead + t * length * fs), (size_t) (lead + (t + 0.1) * length * fs)); };
+                return 30.0 * length / (at (0.1) - at (0.6));
+            };
+            const double r0 = rt (noiseL), r1 = rt (tail.l);
+            const auto tone = run (sineL, sineL, s, true);
+            double level = 0.0;
+            for (size_t i = 0; i < tone.l.size(); ++i) level = std::max (level, (double) std::abs (tone.l[i] - tone.r[i]));
+            std::cout << (int) fs << " Hz, Spin " << s.spinHz << ", Wander " << s.wanderMs << ", Depth " << s.depth << ": bands within " << String (worst, 2) << " dB, 16 kHz band "
+                      << String (top, 2) << " dB, decay " << String (r0, 3) << " -> " << String (r1, 3) << " s, energy "
+                      << String (energyDb (tail.l, (size_t) lead, tail.l.size()) - energyDb (noiseL, (size_t) lead, noiseL.size()), 2) << " dB" << std::endl;
+            if (std::abs (worst) > 0.5) fail ("tone changes");
+            if (std::abs (top) > 1.5) fail ("top octave changes");
+            if (std::abs (r1 / r0 - 1.0) > 0.05) fail ("decay changes");
+            if (level != 0.0) fail ("a linked pair drifts apart");
+        }
+        {
+            numinous::TailMotion m;
+            m.prepare (fs, 0, false);
+            std::vector<float> l = sineL, r = sineL;
+            int k = 0;
+            for (int at = 0; at < n; at += block, ++k) m.process (l.data() + at, r.data() + at, block, { 0.6f, 1.5f, (k / 40) % 2 == 0 ? 0.0f : 1.0f });
+            double step = 0.0;
+            for (size_t i = 1; i < l.size(); ++i) step = std::max (step, (double) std::abs (l[i] - l[i - 1]));
+            const double own = 2.0 * std::sin (MathConstants<double>::pi * 1000.0 / fs);
+            std::cout << (int) fs << " Hz, switching: largest step " << String (step / own, 2) << " of the tone's own" << std::endl;
+            if (step > 1.6 * own) fail ("switching clicks");
+        }
+    }
+    {
+        const double fs = 48000.0;
+        numinous::NuminousProcessor proc;
+        proc.setPlayConfigDetails (2, 2, fs, block);
+        proc.prepareToPlay (fs, block);
+        proc.setWeaveForChecks (false);
+        setParam (proc, ParamID::mix, 100.0f);
+        settle (proc, block, fs);
+        const float loaded = proc.getAPVTS().getRawParameterValue (numinous::SkyID::motionDepth)->load();
+        proc.selectPresetByOffset (3);
+        settle (proc, block, fs);
+        if (loaded != 25.0f || proc.getAPVTS().getRawParameterValue (numinous::SkyID::motionDepth)->load() != 25.0f) fail ("Depth does not start at 25 %");
+        setParam (proc, ParamID::mix, 100.0f);
+        setParam (proc, numinous::SkyID::motionDepth, 0.0f);
+        settle (proc, block, fs);
+        quiet (proc, block, fs);
+        const auto before = renderImpulse (proc, block, fs, 3.0, 0);
+        setParam (proc, numinous::SkyID::motionWander, 1.5f);
+        setParam (proc, numinous::SkyID::motionDepth, 50.0f);
+        settle (proc, block, fs);
+        quiet (proc, block, fs);
+        const auto ir = proc.getCurrentIR();
+        if (! ir->hasLate()) fail ("the late reverb is not split");
+        const auto moving = renderImpulse (proc, block, fs, 3.0, 0);
+        const double change = residualDb (moving.l, before.l), energy = energyDb (moving.l, 0, moving.l.size()) - energyDb (before.l, 0, before.l.size());
+        setParam (proc, numinous::SkyID::motionDepth, 0.0f);
+        settle (proc, block, fs);
+        quiet (proc, block, fs);
+        const auto after = renderImpulse (proc, block, fs, 3.0, 0);
+        const double back = residualDb (after.l, before.l);
+        std::cout << "plugin: Depth 50 % changes the response by " << String (change, 1) << " dB, energy " << String (energy, 2) << " dB; off again " << String (back, 1) << " dB" << std::endl;
+        if (change < -20.0 || std::abs (energy) > 1.0) fail ("motion in the plugin");
+        if (back > -60.0) fail ("switching off does not restore the program");
+    }
+    {
+        const double fs = 48000.0;
+        numinous::NuminousProcessor proc;
+        proc.setPlayConfigDetails (2, 2, fs, block);
+        proc.prepareToPlay (fs, block);
+        setParam (proc, ParamID::mix, 100.0f);
+        auto level = [&] (float depth, bool weave) {
+            proc.setWeaveForChecks (weave);
+            setParam (proc, numinous::SkyID::motionDepth, depth);
+            settle (proc, block, fs);
+            quiet (proc, block, fs);
+            Random rng (11);
+            AudioBuffer<float> buf (proc.getTotalNumInputChannels(), block);
+            MidiBuffer midi;
+            std::vector<double> parts;
+            double peak = 0.0, spent = 0.0;
+            const int warm = (int) (4.0 * fs) / block, total = (int) (16.0 * fs) / block;
+            for (int b = 0; b < total; ++b)
+            {
+                buf.clear();
+                for (int c = 0; c < 2; ++c)
+                    for (int i = 0; i < block; ++i) buf.setSample (c, i, 0.2f * (rng.nextFloat() - 0.5f));
+                const auto t0 = std::chrono::steady_clock::now();
+                proc.processBlock (buf, midi);
+                if (b < warm) continue;
+                spent += std::chrono::duration<double> (std::chrono::steady_clock::now() - t0).count();
+                if ((b - warm) % (int) (fs / block) == 0) parts.push_back (0.0);
+                for (int c = 0; c < 2; ++c)
+                    for (int i = 0; i < block; ++i)
+                    {
+                        const double v = buf.getSample (c, i);
+                        parts.back() += v * v;
+                        peak = std::max (peak, std::abs (v));
+                    }
+            }
+            parts.pop_back();
+            double sum = 0.0;
+            for (double p : parts) sum += p;
+            const double low = *std::min_element (parts.begin(), parts.end()), high = *std::max_element (parts.begin(), parts.end());
+            std::cout << "noise, Weave " << (weave ? "on" : "off") << ", Depth " << depth << ": " << String (10.0 * std::log10 (sum), 2) << " dB, seconds spread over "
+                      << String (10.0 * std::log10 (high / low), 2) << " dB, peak " << String (20.0 * std::log10 (peak), 1) << " dBFS, audio thread "
+                      << String (100.0 * spent / ((total - warm) * block / fs), 2) << " % of real time" << std::endl;
+            return std::pair { 10.0 * std::log10 (sum), 10.0 * std::log10 (high / low) };
+        };
+        const auto weave = level (0.0f, true), usual = level (25.0f, true), both = level (100.0f, true);
+        level (100.0f, false);
+        if (std::abs (usual.first - weave.first) > 0.3) fail ("the default motion changes the level");
+        if (std::abs (both.first - weave.first) > 0.75) fail ("Weave and motion together change the level");
+        if (both.second > weave.second + 1.0) fail ("Weave and motion together pump");
+    }
+    std::cout << (fails ? "motion checks FAILED" : "motion checks passed") << std::endl;
+    return fails ? 1 : 0;
+}
+
 int cmdEq()
 {
     using namespace numinous;
@@ -2663,6 +2949,7 @@ int main (int argc, char* argv[])
     const double rate = opt ("--rate", "48000").getDoubleValue();
     const String cmd = args.isEmpty() ? String ("help") : args[0];
 
+    if (! StringArray { "motion", "gui", "site", "live", "start" }.contains (cmd)) numinous::NuminousProcessor::motionForChecks = false;
     if (cmd == "start") return cmdStart (File (opt ("--data", "")), File::getCurrentWorkingDirectory().getChildFile (opt ("--out", "build/start")), rate, opt ("--block", "512").getIntValue(), opt ("--scale", "1").getFloatValue());
     if (cmd == "vst3") return cmdVst3 (opt ("--path", ""), rate, opt ("--block", "512").getIntValue());
     if (cmd == "surround") return cmdSurround (rate, opt ("--block", "512").getIntValue());
@@ -2672,13 +2959,15 @@ int main (int argc, char* argv[])
     if (cmd == "vapor" && args.size() > 1 && args[1] == "gui") return cmdVaporGui (File::getCurrentWorkingDirectory().getChildFile (opt ("--out", "build/vapor")), rate, opt ("--block", "512").getIntValue(), opt ("--scale", "1").getFloatValue());
     if (cmd == "vapor") return cmdVapor (args.size() > 1 ? args[1] : String(), rate, opt ("--block", "512").getIntValue(), std::max (1, opt ("--step", "1").getIntValue()), opt ("--from", "0").getIntValue());
     if (cmd == "eq") return cmdEq();
+    if (cmd == "site") return cmdSite (File::getCurrentWorkingDirectory().getChildFile (opt ("--out", "build/site")), rate, opt ("--block", "512").getIntValue(), opt ("--scale", "1.5").getFloatValue());
+    if (cmd == "motion") return cmdMotion (opt ("--block", "512").getIntValue());
     if (cmd == "live") return cmdLive (rate, opt ("--block", "512").getIntValue());
     if (cmd == "golden") return cmdGolden (File::getCurrentWorkingDirectory().getChildFile (opt ("--out", "build/golden.f32")), opt ("--block", "512").getIntValue());
     if (cmd == "plugin") return cmdPlugin (rate, opt ("--block", "512").getIntValue());
     if (cmd == "blocks") return cmdBlocks (rate, opt ("--block", "512").getIntValue(), opt ("--seconds", "20").getDoubleValue());
     if (cmd == "gui") return cmdGui (File::getCurrentWorkingDirectory().getChildFile (opt ("--out", "build/gui")), rate, opt ("--block", "512").getIntValue(), opt ("--scale", "1").getFloatValue(), opt ("--theme", "violet") == "light", opt ("--colour", "-1").getIntValue());
 
-    std::cout << "numinous960-dev start [--data file] | plugin | gui | surround | sursweep | weave | eq | vapor part | blocks | vst3 --path file  [--block n] [--rate hz]"
+    std::cout << "numinous960-dev start [--data file] | plugin | gui | surround | sursweep | weave | eq | motion | site | vapor part | blocks | vst3 --path file  [--block n] [--rate hz]"
               << std::endl;
     return cmd == "help" ? 0 : 1;
 }
