@@ -1,0 +1,474 @@
+diff --git a/src/wrapper/clap-juce-wrapper.cpp b/src/wrapper/clap-juce-wrapper.cpp
+index 9f87bb5..09ecca7 100644
+--- a/src/wrapper/clap-juce-wrapper.cpp
++++ b/src/wrapper/clap-juce-wrapper.cpp
+@@ -392,6 +392,153 @@ static juce::Colour clapColourToJUCEColour(const clap_color &clapColour)
+  * The ClapJuceWrapper is a class which immplements a collection
+  * of CLAP and JUCE APIs
+  */
++namespace clap_juce_surround
++{
++using CT = juce::AudioChannelSet::ChannelType;
++
++inline int clapFromJuce(CT t)
++{
++    switch (t)
++    {
++    case CT::left: return CLAP_SURROUND_FL;
++    case CT::right: return CLAP_SURROUND_FR;
++    case CT::centre: return CLAP_SURROUND_FC;
++    case CT::LFE: return CLAP_SURROUND_LFE;
++    case CT::leftSurround: return CLAP_SURROUND_BL;
++    case CT::rightSurround: return CLAP_SURROUND_BR;
++    case CT::leftCentre: return CLAP_SURROUND_FLC;
++    case CT::rightCentre: return CLAP_SURROUND_FRC;
++    case CT::wideLeft: return CLAP_SURROUND_FLC;
++    case CT::wideRight: return CLAP_SURROUND_FRC;
++    case CT::centreSurround: return CLAP_SURROUND_BC;
++    case CT::leftSurroundSide: return CLAP_SURROUND_SL;
++    case CT::rightSurroundSide: return CLAP_SURROUND_SR;
++    case CT::leftSurroundRear: return CLAP_SURROUND_BL;
++    case CT::rightSurroundRear: return CLAP_SURROUND_BR;
++    case CT::topMiddle: return CLAP_SURROUND_TC;
++    case CT::topFrontLeft: return CLAP_SURROUND_TFL;
++    case CT::topFrontCentre: return CLAP_SURROUND_TFC;
++    case CT::topFrontRight: return CLAP_SURROUND_TFR;
++    case CT::topRearLeft: return CLAP_SURROUND_TBL;
++    case CT::topRearCentre: return CLAP_SURROUND_TBC;
++    case CT::topRearRight: return CLAP_SURROUND_TBR;
++    case CT::topSideLeft: return CLAP_SURROUND_TSL;
++    case CT::topSideRight: return CLAP_SURROUND_TSR;
++    default: return -1;
++    }
++}
++
++inline int vst3Bit(CT t)
++{
++    switch (t)
++    {
++    case CT::left: return 0;
++    case CT::right: return 1;
++    case CT::centre: return 2;
++    case CT::LFE: return 3;
++    case CT::leftSurround: return 4;
++    case CT::rightSurround: return 5;
++    case CT::leftCentre: return 6;
++    case CT::rightCentre: return 7;
++    case CT::centreSurround: return 8;
++    case CT::leftSurroundSide: return 9;
++    case CT::rightSurroundSide: return 10;
++    case CT::topMiddle: return 11;
++    case CT::topFrontLeft: return 12;
++    case CT::topFrontCentre: return 13;
++    case CT::topFrontRight: return 14;
++    case CT::topRearLeft: return 15;
++    case CT::topRearCentre: return 16;
++    case CT::topRearRight: return 17;
++    case CT::topSideLeft: return 24;
++    case CT::topSideRight: return 25;
++    case CT::leftSurroundRear: return 26;
++    case CT::rightSurroundRear: return 27;
++    case CT::wideLeft: return 59;
++    case CT::wideRight: return 60;
++    default: return 63;
++    }
++}
++
++inline juce::AudioChannelSet fromClapMask(uint64_t mask)
++{
++    auto has = [mask](int c) { return (mask >> c) & 1u; };
++    const bool side = has(CLAP_SURROUND_SL) || has(CLAP_SURROUND_SR);
++    const bool back = has(CLAP_SURROUND_BL) || has(CLAP_SURROUND_BR);
++    juce::AudioChannelSet set;
++    for (int c = 0; c < 20; ++c)
++    {
++        if (!has(c))
++            continue;
++        CT t = CT::unknown;
++        switch (c)
++        {
++        case CLAP_SURROUND_FL: t = CT::left; break;
++        case CLAP_SURROUND_FR: t = CT::right; break;
++        case CLAP_SURROUND_FC: t = CT::centre; break;
++        case CLAP_SURROUND_LFE: t = CT::LFE; break;
++        case CLAP_SURROUND_BL: t = side ? CT::leftSurroundRear : CT::leftSurround; break;
++        case CLAP_SURROUND_BR: t = side ? CT::rightSurroundRear : CT::rightSurround; break;
++        case CLAP_SURROUND_FLC: t = side && back ? CT::wideLeft : CT::leftCentre; break;
++        case CLAP_SURROUND_FRC: t = side && back ? CT::wideRight : CT::rightCentre; break;
++        case CLAP_SURROUND_BC: t = CT::centreSurround; break;
++        case CLAP_SURROUND_SL: t = back ? CT::leftSurroundSide : CT::leftSurround; break;
++        case CLAP_SURROUND_SR: t = back ? CT::rightSurroundSide : CT::rightSurround; break;
++        case CLAP_SURROUND_TC: t = CT::topMiddle; break;
++        case CLAP_SURROUND_TFL: t = CT::topFrontLeft; break;
++        case CLAP_SURROUND_TFC: t = CT::topFrontCentre; break;
++        case CLAP_SURROUND_TFR: t = CT::topFrontRight; break;
++        case CLAP_SURROUND_TBL: t = CT::topRearLeft; break;
++        case CLAP_SURROUND_TBC: t = CT::topRearCentre; break;
++        case CLAP_SURROUND_TBR: t = CT::topRearRight; break;
++        case CLAP_SURROUND_TSL: t = CT::topSideLeft; break;
++        case CLAP_SURROUND_TSR: t = CT::topSideRight; break;
++        default: break;
++        }
++        if (t != CT::unknown)
++            set.addChannel(t);
++    }
++    return set;
++}
++
++inline std::vector<juce::AudioChannelSet> candidates()
++{
++    using S = juce::AudioChannelSet;
++    return {S::mono(), S::stereo(), S::createLCR(), S::createLRS(), S::createLCRS(), S::quadraphonic(),
++            S::pentagonal(), S::create5point0(), S::create5point1(), S::create6point0(), S::create6point1(),
++            S::create6point0Music(), S::create6point1Music(), S::create7point0(), S::create7point1(),
++            S::create7point0SDDS(), S::create7point1SDDS(), S::create5point0point2(), S::create5point1point2(),
++            S::create5point0point4(), S::create5point1point4(), S::create7point0point2(), S::create7point1point2(),
++            S::create7point0point4(), S::create7point1point4(), S::create7point0point6(), S::create7point1point6(),
++            S::create9point0point4(), S::create9point1point4(), S::create9point0point6(), S::create9point1point6()};
++}
++
++inline uint32_t portType(const juce::AudioChannelSet &set, const char *&type)
++{
++    type = set == juce::AudioChannelSet::mono() ? CLAP_PORT_MONO
++           : set == juce::AudioChannelSet::stereo() ? CLAP_PORT_STEREO
++                                                     : CLAP_PORT_SURROUND;
++    return (uint32_t)set.size();
++}
++
++inline void hostOrder(const juce::AudioChannelSet &set, std::vector<int> &perm, std::vector<uint8_t> &map)
++{
++    const int n = set.size();
++    std::vector<std::pair<int, int>> order;
++    for (int i = 0; i < n; ++i)
++        order.push_back({set == juce::AudioChannelSet::stereo() || set == juce::AudioChannelSet::mono() ? i : vst3Bit(set.getTypeOfChannel(i)) * 64 + i, i});
++    std::stable_sort(order.begin(), order.end());
++    perm.assign((size_t)n, 0);
++    map.assign((size_t)n, 0);
++    for (int h = 0; h < n; ++h)
++    {
++        perm[(size_t)h] = order[(size_t)h].second;
++        const int c = clapFromJuce(set.getTypeOfChannel(order[(size_t)h].second));
++        map[(size_t)h] = (uint8_t)(c < 0 ? 0 : c);
++    }
++}
++} // namespace clap_juce_surround
++
+ class ClapJuceWrapper : public clap::helpers::Plugin<
+                             clap::helpers::MisbehaviourHandler::CLAP_MISBEHAVIOUR_HANDLER_LEVEL,
+                             clap::helpers::CheckingLevel::CLAP_CHECKING_LEVEL>,
+@@ -976,6 +1123,127 @@ class ClapJuceWrapper : public clap::helpers::Plugin<
+         const auto success = processor->setBusesLayout(requested);
+         jassert(success); // failed to set default bus layout!
+         juce::ignoreUnused(success);
++        buildPortConfigs();
++        updateChannelOrder();
++    }
++
++    struct PortConfig
++    {
++        juce::AudioChannelSet in, out;
++    };
++    std::vector<PortConfig> portConfigs;
++    std::vector<int> inPerm, outPerm;
++    std::vector<uint8_t> inMap, outMap;
++
++    bool mainBusesOnly() const
++    {
++        return processor->getBusCount(false) == 1;
++    }
++
++    bool layoutSupported(const juce::AudioChannelSet &in, const juce::AudioChannelSet &out) const
++    {
++        auto l = processor->getBusesLayout();
++        if (processor->getBusCount(true) >= 1)
++            l.getChannelSet(true, 0) = in;
++        l.getChannelSet(false, 0) = out;
++        return processor->checkBusesLayoutSupported(l);
++    }
++
++    void buildPortConfigs()
++    {
++        portConfigs.clear();
++        if (!mainBusesOnly())
++            return;
++        const bool hasIn = processor->getBusCount(true) >= 1;
++        for (const auto &out : clap_juce_surround::candidates())
++        {
++            if (!hasIn)
++            {
++                if (layoutSupported({}, out))
++                    portConfigs.push_back({{}, out});
++                continue;
++            }
++            if (layoutSupported(out, out))
++                portConfigs.push_back({out, out});
++            for (const auto &in : {juce::AudioChannelSet::mono(), juce::AudioChannelSet::stereo()})
++                if (in != out && layoutSupported(in, out))
++                    portConfigs.push_back({in, out});
++        }
++    }
++
++    void updateChannelOrder()
++    {
++        if (processor->getBusCount(true) > 0)
++            clap_juce_surround::hostOrder(processor->getBus(true, 0)->getCurrentLayout(), inPerm, inMap);
++        else
++            inPerm.clear();
++        clap_juce_surround::hostOrder(processor->getBus(false, 0)->getCurrentLayout(), outPerm, outMap);
++    }
++
++    bool applyMainLayout(const juce::AudioChannelSet &in, const juce::AudioChannelSet &out)
++    {
++        if (isActive() || !layoutSupported(in, out))
++            return false;
++        auto l = processor->getBusesLayout();
++        if (processor->getBusCount(true) >= 1)
++            l.getChannelSet(true, 0) = in;
++        l.getChannelSet(false, 0) = out;
++        if (!processor->setBusesLayout(l))
++            return false;
++        updateChannelOrder();
++        return true;
++    }
++
++    juce::AudioChannelSet layoutForRequest(const clap_audio_port_configuration_request &r) const
++    {
++        if (r.port_type && !strcmp(r.port_type, CLAP_PORT_SURROUND) && r.port_details)
++        {
++            uint64_t mask = 0;
++            const auto *m = (const uint8_t *)r.port_details;
++            for (uint32_t i = 0; i < r.channel_count; ++i)
++                mask |= 1ull << m[i];
++            return clap_juce_surround::fromClapMask(mask);
++        }
++        if (r.channel_count == 1)
++            return juce::AudioChannelSet::mono();
++        if (r.channel_count == 2)
++            return juce::AudioChannelSet::stereo();
++        const auto cur = processor->getBus(r.is_input, 0)->getCurrentLayout();
++        if ((uint32_t)cur.size() == r.channel_count)
++            return cur;
++        for (const auto &c : portConfigs)
++            if ((uint32_t)(r.is_input ? c.in : c.out).size() == r.channel_count)
++                return r.is_input ? c.in : c.out;
++        return juce::AudioChannelSet::discreteChannels((int)r.channel_count);
++    }
++
++    bool resolveRequests(const clap_audio_port_configuration_request *requests, uint32_t count,
++                         juce::AudioChannelSet &in, juce::AudioChannelSet &out) const
++    {
++        if (!mainBusesOnly())
++            return false;
++        out = processor->getBus(false, 0)->getCurrentLayout();
++        in = processor->getBusCount(true) ? processor->getBus(true, 0)->getCurrentLayout() : juce::AudioChannelSet();
++        bool inSet = false;
++        for (uint32_t i = 0; i < count; ++i)
++        {
++            if (requests[i].port_index != 0)
++            {
++                if (requests[i].is_input)
++                    continue;
++                return false;
++            }
++            if (requests[i].is_input)
++            {
++                in = layoutForRequest(requests[i]);
++                inSet = true;
++            }
++            else
++                out = layoutForRequest(requests[i]);
++        }
++        if (!inSet && processor->getBusCount(true) >= 1 && !layoutSupported(in, out))
++            in = out;
++        return layoutSupported(in, out);
+     }
+ 
+   protected:
+@@ -1003,13 +1271,8 @@ class ClapJuceWrapper : public clap::helpers::Plugin<
+     bool audioPortsInfo(uint32_t index, bool isInput,
+                         clap_audio_port_info *info) const noexcept override
+     {
+-        // For now hardcode to stereo out. Fix this obviously.
+         const auto bus = processor->getBus(isInput, (int)index);
+-        const auto busDefaultLayout = bus->getDefaultLayout();
+-
+-        // For now we only support mono or stereo buses
+-        jassert(busDefaultLayout == juce::AudioChannelSet::mono() ||
+-                busDefaultLayout == juce::AudioChannelSet::stereo());
++        const auto busDefaultLayout = bus->getCurrentLayout();
+ 
+         auto getPortID = [](bool isPortInput, uint32_t portIndex) {
+             return (isPortInput ? 1 << 15 : 1) + portIndex;
+@@ -1048,29 +1311,76 @@ class ClapJuceWrapper : public clap::helpers::Plugin<
+             info->in_place_pair = CLAP_INVALID_ID;
+         }
+ 
+-        info->channel_count = (uint32_t)busDefaultLayout.size();
+-
+-        if (busDefaultLayout == juce::AudioChannelSet::mono())
+-            info->port_type = CLAP_PORT_MONO;
+-        else if (busDefaultLayout == juce::AudioChannelSet::stereo())
+-            info->port_type = CLAP_PORT_STEREO;
+-        else
+-            jassertfalse; // @TODO: implement CLAP_PORT_SURROUND and CLAP_PORT_AMBISONIC through
+-                          // extensions
++        info->channel_count = clap_juce_surround::portType(busDefaultLayout, info->port_type);
++        if (busDefaultLayout.size() > 2 && !busDefaultLayout.isDiscreteLayout())
++            info->port_type = CLAP_PORT_SURROUND;
++        else if (busDefaultLayout.size() > 2)
++            info->port_type = nullptr;
+ 
+         return true;
+     }
+-    uint32_t audioPortsConfigCount() const noexcept override
++    bool implementsAudioPortsConfig() const noexcept override { return !portConfigs.empty(); }
++    uint32_t audioPortsConfigCount() const noexcept override { return (uint32_t)portConfigs.size(); }
++    bool audioPortsGetConfig(uint32_t index, clap_audio_ports_config *config) const noexcept override
+     {
+-        DBG("audioPortsConfigCount CALLED - returning 0");
+-        return 0;
++        if (index >= portConfigs.size())
++            return false;
++        const auto &c = portConfigs[index];
++        config->id = index;
++        const auto name = c.in == c.out || c.in.size() == 0 ? c.out.getDescription()
++                                                            : c.in.getDescription() + " -> " + c.out.getDescription();
++        snprintf(config->name, sizeof(config->name), "%s", name.toRawUTF8());
++        config->input_port_count = c.in.size() ? (uint32_t)processor->getBusCount(true) : 0;
++        config->output_port_count = 1;
++        config->has_main_input = c.in.size() > 0;
++        config->main_input_channel_count = c.in.size() ? clap_juce_surround::portType(c.in, config->main_input_port_type) : 0;
++        if (!c.in.size())
++            config->main_input_port_type = nullptr;
++        config->has_main_output = true;
++        config->main_output_channel_count = clap_juce_surround::portType(c.out, config->main_output_port_type);
++        return true;
+     }
+-    bool audioPortsGetConfig(uint32_t /*index*/,
+-                             clap_audio_ports_config * /*config*/) const noexcept override
++    bool audioPortsSetConfig(clap_id configId) noexcept override
+     {
++        if (configId >= portConfigs.size())
++            return false;
++        return applyMainLayout(portConfigs[configId].in, portConfigs[configId].out);
++    }
++
++    bool implementsConfigurableAudioPorts() const noexcept override { return !portConfigs.empty(); }
++    bool configurableAudioPortsCanApplyConfiguration(const clap_audio_port_configuration_request *requests,
++                                                     uint32_t requestCount) const noexcept override
++    {
++        juce::AudioChannelSet in, out;
++        return !isActive() && resolveRequests(requests, requestCount, in, out);
++    }
++    bool configurableAudioPortsApplyConfiguration(const clap_audio_port_configuration_request *requests,
++                                                  uint32_t requestCount) noexcept override
++    {
++        juce::AudioChannelSet in, out;
++        return resolveRequests(requests, requestCount, in, out) && applyMainLayout(in, out);
++    }
++
++    bool implementsSurround() const noexcept override { return !portConfigs.empty(); }
++    bool isChannelMaskSupported(uint64_t channelMask) const noexcept override
++    {
++        const auto set = clap_juce_surround::fromClapMask(channelMask);
++        for (const auto &c : portConfigs)
++            if (c.out == set)
++                return true;
+         return false;
+     }
+-    bool audioPortsSetConfig(clap_id /*configId*/) noexcept override { return false; }
++    uint32_t getChannelMap(bool isInput, uint32_t portIndex, uint8_t *channelMap,
++                           uint32_t channelMapCapacity) const noexcept override
++    {
++        if (portIndex != 0)
++            return 0;
++        const auto &m = isInput ? inMap : outMap;
++        const uint32_t n = (uint32_t)m.size() < channelMapCapacity ? (uint32_t)m.size() : channelMapCapacity;
++        for (uint32_t i = 0; i < n; ++i)
++            channelMap[i] = m[i];
++        return (uint32_t)m.size();
++    }
+ 
+     bool implementsNotePorts() const noexcept override { return true; }
+     uint32_t notePortsCount(bool is_input) const noexcept override
+@@ -1728,16 +2038,19 @@ class ClapJuceWrapper : public clap::helpers::Plugin<
+             for (uint32_t idx = 0; idx < process->audio_outputs_count && outputChannels < maxBuses;
+                  ++idx)
+             {
++                const uint32_t base = outputChannels;
++                const bool permute = idx == 0 && outPerm.size() == process->audio_outputs[idx].channel_count;
+                 for (uint32_t ch = 0; ch < process->audio_outputs[idx].channel_count; ++ch)
+                 {
++                    const uint32_t dst = permute ? base + (uint32_t)outPerm[ch] : outputChannels;
+                     if (supportsDouble && process->audio_outputs[idx].data64 != nullptr)
+                     {
+-                        doubleBusses[outputChannels] = process->audio_outputs[idx].data64[ch] + n;
++                        doubleBusses[dst] = process->audio_outputs[idx].data64[ch] + n;
+                         hostCalledWithDouble = true;
+                     }
+                     else
+                     {
+-                        busses[outputChannels] = process->audio_outputs[idx].data32[ch] + n;
++                        busses[dst] = process->audio_outputs[idx].data32[ch] + n;
+                     }
+                     outputChannels++;
+                 }
+@@ -1747,47 +2060,50 @@ class ClapJuceWrapper : public clap::helpers::Plugin<
+             for (uint32_t idx = 0; idx < process->audio_inputs_count && inputChannels < maxBuses;
+                  ++idx)
+             {
++                const uint32_t inBase = inputChannels;
++                const bool inPermute = idx == 0 && inPerm.size() == process->audio_inputs[idx].channel_count;
+                 for (uint32_t ch = 0; ch < process->audio_inputs[idx].channel_count; ++ch)
+                 {
++                    const uint32_t slot = inPermute ? inBase + (uint32_t)inPerm[ch] : inputChannels;
+                     if (supportsDouble && process->audio_inputs[idx].data64 != nullptr)
+                     {
+                         auto *ic = process->audio_inputs[idx].data64[ch] + n;
+-                        if (inputChannels < outputChannels)
++                        if (slot < outputChannels)
+                         {
+-                            if (ic == doubleBusses[inputChannels])
++                            if (ic == doubleBusses[slot])
+                             {
+                                 // The buffers overlap - no need to do anything
+                             }
+                             else
+                             {
+-                                juce::FloatVectorOperations::copy(doubleBusses[inputChannels], ic,
++                                juce::FloatVectorOperations::copy(doubleBusses[slot], ic,
+                                                                   numSamplesToProcess);
+                             }
+                         }
+                         else
+                         {
+-                            doubleBusses[inputChannels] = ic;
++                            doubleBusses[slot] = ic;
+                         }
+                         hostCalledWithDouble = true;
+                     }
+                     else
+                     {
+                         auto *ic = process->audio_inputs[idx].data32[ch] + n;
+-                        if (inputChannels < outputChannels)
++                        if (slot < outputChannels)
+                         {
+-                            if (ic == busses[inputChannels])
++                            if (ic == busses[slot])
+                             {
+                                 // The buffers overlap - no need to do anything
+                             }
+                             else
+                             {
+-                                juce::FloatVectorOperations::copy(busses[inputChannels], ic,
++                                juce::FloatVectorOperations::copy(busses[slot], ic,
+                                                                   numSamplesToProcess);
+                             }
+                         }
+                         else
+                         {
+-                            busses[inputChannels] = ic;
++                            busses[slot] = ic;
+                         }
+                     }
+                     inputChannels++;

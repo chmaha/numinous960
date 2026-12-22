@@ -1,0 +1,9 @@
+build/
+
+# Local files
+.claude/
+compare/
+*.log
+__pycache__/
+*.pyc
+.DS_Store

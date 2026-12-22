@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Numinous960 User Manual</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+
+<section class="cover">
+  <svg class="sky" viewBox="0 0 210 297" aria-hidden="true">
+    <g fill="#c2e6ff">
+      <circle cx="18" cy="24" r=".35" opacity=".5"/><circle cx="44" cy="58" r=".3" opacity=".4"/><circle cx="70" cy="16" r=".4" opacity=".45"/>
+      <circle cx="96" cy="44" r=".3" opacity=".35"/><circle cx="12" cy="90" r=".3" opacity=".35"/><circle cx="196" cy="96" r=".35" opacity=".4"/>
+      <circle cx="120" cy="12" r=".3" opacity=".4"/><circle cx="186" cy="20" r=".3" opacity=".45"/><circle cx="34" cy="128" r=".25" opacity=".3"/>
+      <circle cx="160" cy="118" r=".3" opacity=".3"/>
+    </g>
+    <g fill="#c2e6ff" opacity=".75" transform="translate(148 9) scale(1.9)">
+      <circle cx="15" cy="14" r="1.25"/><circle cx="5" cy="13" r=".85"/><circle cx="7.5" cy="19.5" r=".7"/><circle cx="23" cy="9" r=".95"/>
+      <circle cx="27" cy="17" r=".75"/><circle cx="20" cy="22.5" r=".9"/><circle cx="13" cy="26" r=".65"/>
+    </g>
+  </svg>
+  <div class="eyebrow">User Manual &middot; Version @VERSION@</div>
+  <h1>Numinous<img class="num" alt="960" src="../img/num.png"></h1>
+  <p class="sub">Convolution Reverb</p>
+  <p class="weave">with Weave technology</p>
+  <p class="tag">115 true stereo presets based on measurements of 960L impulses, alive with Weave, rebuilt to any decay, shaped with one page of advanced controls and a Master Equaliser, with surround up to 9.1.6. Free and open source.</p>
+  <img src="../img/hero.webp" alt="Numinous960">
+  <div class="foot"><span>VST3 &middot; CLAP &middot; AU</span><span>Linux &middot; Windows &middot; macOS</span></div>
+</section>
+
+<section class="toc">
+  <h1>Contents</h1>
+  <ol>
+    <li><a href="#intro">1 Introduction</a></li>
+    <li><a href="#install">2 Installation</a></li>
+    <li class="sub"><a href="#data">2.1 The data file</a></li>
+    <li class="sub"><a href="#pack">2.2 The Vapor960 IR pack</a></li>
+    <li><a href="#window">3 The main window</a></li>
+    <li class="sub"><a href="#header">3.1 Header and program display</a></li>
+    <li class="sub"><a href="#early">3.2 Early</a></li>
+    <li class="sub"><a href="#late">3.3 Late Tail</a></li>
+    <li class="sub"><a href="#output">3.4 Output</a></li>
+    <li class="sub"><a href="#levels">3.5 Levels</a></li>
+    <li><a href="#programs">4 Presets</a></li>
+    <li class="sub"><a href="#m7">4.1 Starting values</a></li>
+    <li><a href="#decay">5 Decay Time</a></li>
+    <li><a href="#advanced">6 Advanced Controls</a></li>
+    <li class="sub"><a href="#a-left">6.1 Reflections, Delay and Roll-off</a></li>
+    <li class="sub"><a href="#a-decay">6.2 Decay Multipliers</a></li>
+    <li class="sub"><a href="#a-duck">6.3 Ducker</a></li>
+    <li class="sub"><a href="#a-options">6.4 Options menu</a></li>
+    <li><a href="#eq">7 Master Equaliser</a></li>
+    <li><a href="#surround">8 Surround</a></li>
+    <li class="sub"><a href="#layouts">8.1 Layouts and speaker rows</a></li>
+    <li class="sub"><a href="#propagation">8.2 Propagation and crossfeed</a></li>
+    <li class="sub"><a href="#surmeters">8.3 Surround meters and the wet mix</a></li>
+    <li><a href="#presets">9 Presets</a></li>
+    <li><a href="#tips">10 Tips and shortcuts</a></li>
+    <li><a href="#credits">11 Credits and licences</a></li>
+  </ol>
+</section>
+
+<h1 id="intro"><span class="num">1</span> Introduction</h1>
+<p class="lede">Numinous960 is a free, open source true stereo and surround convolution reverb with Weave. It plays 115 presets based on measurements of 960L impulses, never exactly the same way twice with Weave, and lets you reshape them instead of only playing them back.</p>
+<p>The presets are <b>Vapor960</b>, based on measurements of 960L impulses: the time, level, polarity and tone of each echo, with shaped noise underneath. The movement between takes is borrowed from other reverbs. No audio is stored. Numinous960 generates each preset from one 11 MB data file when you choose it, at your sample rate up to 48 kHz and converted above that. More about Vapor: <a href="https://chmaha.github.io/vapor/">chmaha.github.io/vapor</a>.</p>
+<p>The 115 presets are in twelve sections, each with eight takes of a true stereo response (left into left and right, right into left and right). A preset you have just loaded plays unchanged, and Weave moves between its takes (see below). From there you can:</p>
+<ul>
+  <li>rebuild the response to any decay time from 0.02 to 30 seconds, with separate low and high multipliers;</li>
+  <li>balance the early reflections against the tail, choose another reflection pattern, and filter each part;</li>
+  <li>set the level of the reverb's very low end, and add delayed copies feeding the late reverb;</li>
+  <li>duck the tail or the whole reverb from the input or a sidechain;</li>
+  <li>finish with a five-band Master Equaliser on the reverb;</li>
+  <li>run it on a surround bus up to 9.1.6, where every speaker pair gets its own decorrelated reverb.</li>
+</ul>
+<p>Convolution runs in real time with zero latency, using about 1 to 2&nbsp;% of one modern CPU core per instance in stereo. When a change needs a new response (a new decay time, a multiplier or an early pattern), it is built in the background and crossfaded in, so the audio never stops.</p>
+<h2>Weave</h2>
+<p>Plain convolution freezes one moment of a reverb: every note meets exactly the same response. Every preset here has eight takes, and they differ slightly.</p>
+<p>Weave moves between the preset's eight takes, early reflections and tail together: once a second it crossfades to one of them, picked at random. Held notes gain a faint shimmer; the level and tone stay the same. Weave is always on and needs no setting; the options menu offers a second style (6.4). Low CPU, in the same menu, turns it off and plays a single take. A change is heard from the first take at once; the other seven follow a moment later. A preset you choose takes about a second to start, and a few more until Weave joins in; long presets and slower computers take longer, Endless Tail (30 s) about 15 seconds. The IR pack (2.2) makes this much faster. An offline bounce waits for all eight.</p>
+<h2>Formats and systems</h2>
+<table class="keep">
+  <tr><th>System</th><th>Formats</th><th>Notes</th></tr>
+  <tr><td>Linux</td><td>VST3, CLAP</td><td>x86-64</td></tr>
+  <tr><td>Windows</td><td>VST3, CLAP</td><td>64-bit Windows 10 and 11</td></tr>
+  <tr><td>macOS</td><td>VST3, CLAP, AU</td><td>Universal: Apple silicon and Intel, macOS 10.15 or later</td></tr>
+</table>
+<div class="aside">Numinous960 is by chmaha and builds on Sublime7 and Fabled480. The convolution engine, decay rebuilding, roll-offs and delay are based on Concert7 by pschopen. Weave, Vapor, the interface, the processing after the convolution (ducker and Master Equaliser) and surround are by chmaha. Chapter 11 lists every component and its licence.</div>
+
+<h1 id="install"><span class="num">2</span> Installation</h1>
+<p>Download the installer for your system from the releases page, <a href="https://github.com/chmaha/numinous960/releases">github.com/chmaha/numinous960/releases</a>, and install it. Numinous960 plays straight away: the installer puts the Vapor960 data file in place.</p>
+<table class="keep">
+  <tr><th>System</th><th>Plugins</th><th>Vapor960, manual and licences</th></tr>
+  <tr><td>Linux, per user</td><td><code>~/.vst3</code>, <code>~/.clap</code></td><td><code>~/.local/share/Numinous960</code></td></tr>
+  <tr><td>Linux, all users</td><td><code>/usr/lib/vst3</code>, <code>/usr/lib/clap</code></td><td><code>/usr/share/Numinous960</code></td></tr>
+  <tr><td>Windows</td><td><code>C:\Program Files\Common Files\VST3</code>, <code>...\CLAP</code></td><td><code>C:\ProgramData\Numinous960</code></td></tr>
+  <tr><td>macOS</td><td><code>/Library/Audio/Plug-Ins/VST3</code>, <code>CLAP</code>, <code>Components</code></td><td><code>/Library/Application Support/Numinous960</code></td></tr>
+</table>
+<h2>Linux</h2>
+<p>Unpack <code>Numinous960-@VERSION@-linux-x86_64.tar.gz</code>, open a terminal in the new folder and run <code>./install.sh</code>. Add <code>--system</code> (with <code>sudo</code>) to install for every user, and <code>--uninstall</code> (with or without <code>--system</code>) to remove Numinous960 again.</p>
+<h2>Windows</h2>
+<p>Run <code>Numinous960-@VERSION@-windows-x64.exe</code> and choose the formats you want. The installer is not signed, so Windows may show "Windows protected your PC": choose <b>More info</b>, then <b>Run anyway</b>. Remove Numinous960 from <b>Settings &rarr; Apps</b>; an IR pack you built stays in <code>%LOCALAPPDATA%\Numinous960</code> until you delete that folder.</p>
+<h2>macOS</h2>
+<p>Open <code>Numinous960-@VERSION@-macos.pkg</code> and choose the formats you want. The installer is not signed by Apple, so macOS may block it the first time: open <b>System Settings &rarr; Privacy &amp; Security</b>, scroll to the message about the installer and click <b>Open Anyway</b>. Or, before opening it, clear the download flag in Terminal: <code>xattr -d com.apple.quarantine ~/Downloads/Numinous960-@VERSION@-macos.pkg</code>. To remove Numinous960, delete the three Numinous960 plugins from <code>/Library/Audio/Plug-Ins</code> (in <code>VST3</code>, <code>CLAP</code> and <code>Components</code>) and the <code>Numinous960</code> folder in <code>/Library/Application Support</code>; an IR pack you built is in the folder of the same name in your own <code>~/Library/Application Support</code>.</p>
+<h2 id="data">2.1 The data file</h2>
+<p>All 115 presets come from one file, <code>Vapor960.irdata</code> (11 MB), which the installer puts in the folder in the table above. If it is missing or damaged, Numinous960 passes the dry signal only and shows a small panel saying so. Drop the file on the window, or choose it in the panel, and every open instance starts to play. Numinous960 also finds it in your Downloads folder. You can download it from the <a href="https://github.com/chmaha/vapor/releases/tag/vapor960-1.0">Vapor960 release</a>.</p>
+<h2 id="pack">2.2 The Vapor960 IR pack</h2>
+<p>Numinous960 generates each preset when you choose it and stores nothing on disk, so you do not need the IR pack. With it, presets load almost at once, at every sample rate.</p>
+<p>Choose <b>Vapor960 IR Pack</b> in the options menu and click <b>Build IR Pack</b>. Numinous960 writes all 115 presets with eight takes each to <code>Vapor960.irpack</code>: about 520 MB and ten minutes or more. The folder is <code>~/.local/share/Numinous960</code> on Linux, <code>~/Library/Application Support/Numinous960</code> on macOS and <code>%LOCALAPPDATA%\Numinous960</code> on Windows. You can keep playing meanwhile, and close the window: it goes on while an instance of Numinous960 is open. <b>Stop</b> keeps the finished presets, and <b>Carry On</b> continues from there. Delete the file to go back to generating every preset.</p>
+<p>A pack made with the <code>vapor</code> program (<code>vapor --set Vapor960 --format pack --all</code>), at 48 or 96 kHz, works too: drop it on the window. A newer <code>Vapor960.irdata</code> dropped on the window is used the next time the host starts; an IR pack made from other data is then left alone and presets are generated, until you build the IR pack again. Until the new one is finished you need space for both.</p>
+
+<h1 id="window"><span class="num">3</span> The main window</h1>
+<p>The window reads from left to right like the signal: early reflections, the late tail, the output stage and the meters. The bar along the bottom opens the Advanced Controls and the Master Equaliser. Drag the corner of the window to resize it.</p>
+<figure class="annotated">
+  <img src="../img/main.webp" alt="Annotated main window">
+  <span class="mark" data-n="1" style="left:46.8%;top:12.6%">1</span>
+  <span class="mark" data-n="2" style="left:67.8%;top:12.6%">2</span>
+  <span class="mark" data-n="3" style="left:87.7%;top:12.9%">3</span>
+  <span class="mark" data-n="4" style="left:92.9%;top:11.9%">4</span>
+  <span class="mark" data-n="5" style="left:96.7%;top:11.9%">5</span>
+  <span class="mark" data-n="6" style="left:18.8%;top:30.8%">6</span>
+  <span class="mark" data-n="7" style="left:20.4%;top:64.6%">7</span>
+  <span class="mark" data-n="8" style="left:12.9%;top:73.3%">8</span>
+  <span class="mark" data-n="9" style="left:43.4%;top:30.8%">9</span>
+  <span class="mark" data-n="10" style="left:39.6%;top:73.3%">10</span>
+  <span class="mark" data-n="11" style="left:65.4%;top:30.8%">11</span>
+  <span class="mark" data-n="12" style="left:69.3%;top:64.6%">12</span>
+  <span class="mark" data-n="13" style="left:59.1%;top:73.3%">13</span>
+  <span class="mark" data-n="14" style="left:82.7%;top:24.2%">14</span>
+  <span class="mark" data-n="15" style="left:17.0%;top:94.7%">15</span>
+  <span class="mark" data-n="16" style="left:51.9%;top:94.7%">16</span>
+  <span class="mark" data-n="17" style="left:83.0%;top:94.7%">17</span>
+</figure>
+<ol class="legend">
+  <li><span class="n">1</span><div><b>Section</b>Click for the section menu.</div></li>
+  <li><span class="n">2</span><div><b>Preset</b>Click for the presets in the section.</div></li>
+  <li><span class="n">3</span><div><b>Previous / next</b>Step through every preset.</div></li>
+  <li><span class="n">4</span><div><b>Save and load</b>Preset files (chapter 9).</div></li>
+  <li><span class="n">5</span><div><b>Options</b>The options menu (6.4).</div></li>
+  <li><span class="n">6</span><div><b>Pre-delay</b>Delay before the reverb.</div></li>
+  <li><span class="n">7</span><div><b>Tempo sync</b>Locks the pre-delay to the tempo.</div></li>
+  <li><span class="n">8</span><div><b>Early / Late</b>Balance of reflections and tail.</div></li>
+  <li><span class="n">9</span><div><b>Decay Time</b>Rebuilds the response to a new decay.</div></li>
+  <li><span class="n">10</span><div><b>Very Low Freq</b>Level of the reverb below about 80 Hz.</div></li>
+  <li><span class="n">11</span><div><b>Mix</b>Dry / reverb balance.</div></li>
+  <li><span class="n">12</span><div><b>Lock</b>Keep Mix and Output on program change.</div></li>
+  <li><span class="n">13</span><div><b>Output</b>Level of the whole output.</div></li>
+  <li><span class="n">14</span><div><b>Levels</b>Input, early, late, VLF and output meters.</div></li>
+  <li><span class="n">15</span><div><b>Advanced Controls</b>Opens the advanced page.</div></li>
+  <li><span class="n">16</span><div><b>Expand / collapse</b>Shows or hides the panel.</div></li>
+  <li><span class="n">17</span><div><b>Master Equaliser</b>Opens the EQ; the power icon switches it.</div></li>
+</ol>
+
+<h2 id="header">3.1 Header and preset display</h2>
+<p>The display shows the section on the left and the preset on the right. Click the section for a menu of the twelve sections, or the preset name for every preset in the current section. The arrows either side step to the previous or next preset across all sections. To the right are the buttons that save and load preset files (chapter 9) and the gear with the options menu (6.4).</p>
+
+<h2 id="early">3.2 Early</h2>
+<table class="keep r">
+  <tr><th>Control</th><th>Range</th><th>What it does</th></tr>
+  <tr><td>Pre-delay</td><td>0 to 500 ms</td><td>Delay before the reverb, reflections included. The metronome beside the value locks it to the host tempo: the knob then picks a note value from 1/64 to 1/2, with dotted and triplet values.</td></tr>
+  <tr><td>Early / Late</td><td>20/0 &hellip; 20/20 &hellip; 0/20</td><td>Shown as early / late level, 20 = full, 0 = off. Left of centre lowers the tail, right of centre lowers the early reflections, each in 1 dB steps over 20 dB, with 0 (off) at the very end. At the centre, 20/20, the preset plays unchanged. Double-click to return there.</td></tr>
+</table>
+
+<h2 id="late">3.3 Late Tail</h2>
+<table class="keep r">
+  <tr><th>Control</th><th>Range</th><th>What it does</th></tr>
+  <tr><td>Decay Time</td><td>0.02 to 30 s</td><td>Rebuilds the response to this reverb time (chapter 5). Double-click to return to the preset's own time.</td></tr>
+  <tr><td>Very Low Freq</td><td>Off, &minus;20 to +10 dB</td><td>Level of the reverb below about 80 Hz. At 0 dB the preset is unchanged; higher values give more weight, lower ones a leaner low end, and Off removes it. Double-click to return to 0 dB.</td></tr>
+</table>
+
+<h2 id="output">3.4 Output</h2>
+<table class="keep r">
+  <tr><th>Control</th><th>Range</th><th>What it does</th></tr>
+  <tr><td>Mix</td><td>0 to 100&nbsp;%</td><td>Balance between dry signal and reverb on a smooth law: the louder side stays at unity and the other fades in, so 50&nbsp;% is dry and reverb both at full level.</td></tr>
+  <tr><td>Lock</td><td>on / off</td><td>When closed, Mix and Output keep their settings when you change preset. On by default.</td></tr>
+  <tr><td>Output</td><td>&minus;24 to +12 dB</td><td>Level of the whole plugin output, dry and reverb.</td></tr>
+</table>
+
+<h2 id="levels">3.5 Levels</h2>
+<p>Five meters on one dB scale (&minus;60 to +6 dB): IN (the input), EARLY (the early reflections), LATE (the reverb tail), VLF (the part of the low reverb that Very Low Freq sets) and OUT (the plugin output). The three reverb meters show the levels after the ducker and before the Master Equaliser and Mix. On a surround track the card changes into meters per speaker row (chapter 8.3).</p>
+
+<h1 id="programs"><span class="num">4</span> Presets</h1>
+<table class="keep cats">
+  <tr><th>Section</th><th>Presets</th><th>Character</th></tr>
+  <tr><td>Halls 1</td><td>10</td><td>Large to small halls, a jazz hall, two churches and a parking garage.</td></tr>
+  <tr><td>Halls 2</td><td>10</td><td>Choir and vocal halls, bright halls, an echo hall and deep, heavy ones.</td></tr>
+  <tr><td>Stage and Hall</td><td>10</td><td>Halls with the stage in front, a recital hall, a front row seat and a school hall.</td></tr>
+  <tr><td>Chambers</td><td>10</td><td>From Mini Chamber to Huge Chamber, bright and dark, for snare and vocals.</td></tr>
+  <tr><td>Stage and Chamber</td><td>10</td><td>Chambers with the stage in front, two churches, a pulpit, and chambers for guitar and drums.</td></tr>
+  <tr><td>Rooms</td><td>10</td><td>Large to very small rooms, wooden and bright ones, and a music club.</td></tr>
+  <tr><td>Plates 1</td><td>10</td><td>Large to small plates, and plates for drums, percussion and vocals.</td></tr>
+  <tr><td>Plates 2</td><td>5</td><td>Clear, Snare, Thin, Fat and Echo Plate.</td></tr>
+  <tr><td>Ambience</td><td>10</td><td>The sound of a space without a long tail, from tight to very large, and a gated one.</td></tr>
+  <tr><td>Effect Spaces</td><td>10</td><td>Gates, oil drums, a swirl, scattered echoes, reverse grains and other special effects.</td></tr>
+  <tr><td>Real Places 1</td><td>10</td><td>Closets, living rooms, a parlor, pool rooms and bathrooms.</td></tr>
+  <tr><td>Real Places 2</td><td>10</td><td>Car, kitchen, hallway, stone cell, warehouse, wooden box, and Endless Tail, 30 s long.</td></tr>
+</table>
+<h2>Changing preset</h2>
+<p>A new preset starts with every control at its starting value (4.1). Some controls can keep their settings instead:</p>
+<ul>
+  <li><b>Lock</b> keeps the output group (Mix and Output). It is closed by default.</li>
+  <li><b>Keep On Program Change</b> in the options menu chooses every group that keeps its settings, for example the Master Equaliser or the ducker. The choice is shared by every instance of Numinous960.</li>
+  <li>Surround settings belong to the session and never change with the preset.</li>
+</ul>
+<h2>True stereo</h2>
+<p>Every preset is true stereo: it keeps the left and right inputs apart, each feeding both outputs. A mono track feeds both inputs.</p>
+<h2>Automating presets</h2>
+<p>A host can change the preset through two parameters: <b>Program Bank</b> (the section) and <b>Program Number</b> (the preset's number in it). Automation changes the preset only; the other controls stay where they are or follow their own automation. Both parameters follow along when you choose a preset in the window.</p>
+<h2 id="m7">4.1 Starting values</h2>
+<p>Choosing a preset sets Decay Time to the preset's own reverb time and every other control to the value where the preset plays unchanged: Early / Late at 20/20, Very Low Freq at 0 dB, Pattern at Preset, the decay multipliers at 1&times;, the roll-offs and the delay off, pre-delay at 0. Every control acts from there, and a <b>double-click</b> returns to it. Groups you keep on program change stay as they are.</p>
+<ul>
+  <li><b>Level:</b> the presets are matched to about the same loudness, so you can compare them without touching the output.</li>
+  <li><b>Pattern</b> 0 to 31 plays the early reflections of another preset, sorted from the shortest early part to the longest, at the level of this preset's own.</li>
+  <li><b>Endless Tail</b> rings longer than the knob reaches: it shows 30 s and plays unchanged there.</li>
+  <li><b>Short presets:</b> three presets are shorter than 0.2 s, so Decay Time goes down to 0.02 s.</li>
+</ul>
+
+<h1 id="decay"><span class="num">5</span> Decay Time</h1>
+<p>Decay Time shows the preset's reverb time. A preset loads at that value, and a double-click on the knob returns there.</p>
+<p>Turn it and the response is rebuilt, not time-stretched: its energy is reshaped band by band so it dies away at the new rate, with the same early reflections. Each band follows the new decay at its own rate, so the preset keeps its character.</p>
+<p>The decay multipliers (6.2) lengthen or shorten the low and high bands against Decay Time.</p>
+<div class="aside">A rebuild takes a fraction of a second and happens in the background; the old response keeps playing until the new one crossfades in. While Decay Time and the multipliers are at their starting values, the preset plays its original response.</div>
+
+<h1 id="advanced"><span class="num">6</span> Advanced Controls</h1>
+<p>Click <b>Advanced Controls</b> (or the arrow in the middle of the bottom bar) to open the panel. Everything is on one page. The section on the right switches between <b>Decay Multipliers</b>, <b>Ducker</b> and, on a surround track, <b>Surround</b> (chapter 8): click its name.</p>
+<figure class="panel"><img src="../img/panel-advanced.webp" alt="Advanced Controls"></figure>
+
+<h2 id="a-left">6.1 Reflections, Delay and Roll-off</h2>
+<table class="keep r">
+  <tr><th>Control</th><th>Range</th><th>What it does</th></tr>
+  <tr><td>Reflections: Pattern</td><td>Preset, 0 to 31</td><td>Replaces the early reflections with another pattern (4.1) while keeping this preset's tail. Preset plays the preset's own reflections.</td></tr>
+  <tr><td>Delay: Time</td><td>100 to 1000 ms</td><td>Spacing of the delayed copies that feed the late reverb. The metronome beside the value locks it to the host tempo: the knob then picks a note value from 1/64 to 1/2.</td></tr>
+  <tr><td>Delay: Level</td><td>Off to 0 dB</td><td>Level of the delayed copies. Off when a preset loads.</td></tr>
+  <tr><td>Roll-off: Reflections</td><td>80 Hz to Off</td><td>High cut on the early reflections. Off when a preset loads; turn it down to darken the reflections.</td></tr>
+  <tr><td>Roll-off: Reverb</td><td>80 Hz to Off</td><td>High cut on the tail, in the same way.</td></tr>
+</table>
+
+<h2 id="a-decay">6.2 Decay Multipliers</h2>
+<table class="keep r">
+  <tr><th>Control</th><th>Range</th><th>What it does</th></tr>
+  <tr><td>Low Freq</td><td>80 Hz to 4.8 kHz</td><td>Crossover of the low decay band.</td></tr>
+  <tr><td>Multiplier (low)</td><td>0.2 to 4&times;</td><td>Decay of the low band relative to Decay Time.</td></tr>
+  <tr><td>High Freq</td><td>200 Hz to 16 kHz</td><td>Crossover of the high decay band.</td></tr>
+  <tr><td>Multiplier (high)</td><td>0.2 to 4&times;</td><td>Decay of the high band relative to Decay Time.</td></tr>
+</table>
+<p>Presets start at 1&times;, where the preset decays as it was measured.</p>
+
+<h2 id="a-duck">6.3 Ducker</h2>
+<figure class="panel"><img src="../img/panel-ducker.webp" alt="Ducker"></figure>
+<p>The ducker turns the reverb down while the input plays and lets it bloom in the gaps. The power icon beside its name switches it on.</p>
+<table class="keep r">
+  <tr><th>Control</th><th>Range</th><th>What it does</th></tr>
+  <tr><td>Threshold</td><td>&minus;60 to 0 dB</td><td>Input level where ducking starts.</td></tr>
+  <tr><td>Ratio</td><td>1:1 to 20:1</td><td>How strongly the reverb is turned down above the threshold. At 4:1, an input 20 dB above the threshold lowers the reverb by 15 dB.</td></tr>
+  <tr><td>Release</td><td>20 ms to 3 s</td><td>How fast the reverb returns after the input stops. It comes back at a steady rate, so a deeper reduction takes longer.</td></tr>
+  <tr><td>Trim</td><td>&plusmn;12 dB</td><td>Level of the ducked reverb, to make up for the ducking.</td></tr>
+  <tr><td>GR</td><td>0 to &minus;30 dB</td><td>Meter of the current gain reduction. Click it for the menu below.</td></tr>
+</table>
+<p>The menu under <b>GR</b> chooses what is ducked: <b>Late</b> (the default) ducks the tail and leaves the early reflections, which keep the source in its room; <b>Wet</b> ducks the whole reverb. <b>Triggered By</b> picks the main input or the sidechain input, and <b>Attack</b> is 0 (instant), 1, 5, 10, 25, 50, 100 or 250 ms.</p>
+
+<h2 id="a-options">6.4 Options menu</h2>
+<p>Click the gear at the top right. The choices under <b>All Instances</b> are shared by every Numinous960; the ones under <b>This Instance</b> are not. Entries with an arrow open a submenu.</p>
+<table class="r">
+  <tr><th>Option</th><th>Applies to</th><th>What it does</th></tr>
+  <tr><td>Light Theme</td><td>every instance</td><td>Switches from the dark look to a light one. It works with every colour.</td></tr>
+  <tr><td>Colour: Auto</td><td>every instance</td><td>The default: each kind of space has its own colour, and the plugin follows the preset you load. Halls are blue, Stage and Hall iris, Chambers purple, Stage and Chamber crimson, Rooms green, Plates slate, Ambience teal, Effect Spaces red and Real Places brown.</td></tr>
+  <tr><td>Blue, Iris, Purple, Crimson, Green, Slate, Teal, Red, Brown</td><td>every instance</td><td>One colour for every section.</td></tr>
+  <tr><td>New Instances: Start With (the current preset)</td><td>every instance</td><td>New instances start with the preset you have open. <b>Start With The Default Program</b> (Large Hall) clears the choice.</td></tr>
+  <tr><td>New Instances: Mix 100 % Wet</td><td>every instance</td><td>New instances start at 100&nbsp;% wet, for use on sends.</td></tr>
+  <tr><td>Weave: Smooth: 1.0, Fast: 0.5</td><td>this instance</td><td>How Weave moves between the takes; the number is the fade time in seconds. Smooth (the default) is an even fade once a second, never to the same take twice in a row. Fast fades every 48 blocks of 512 samples (0.512 s at 48&nbsp;kHz, less at higher sample rates), moves the level slightly and may stay on a take.</td></tr>
+  <tr><td>CPU: Large Blocks</td><td>this instance</td><td>Convolves in blocks of 2048 samples: much less CPU at small buffer sizes and the same sound, Weave included. Adds 2048 samples of latency (about 43 ms at 48 kHz), reported to the host.</td></tr>
+  <tr><td>CPU: Low CPU</td><td>this instance</td><td>Convolves in large blocks without Weave: less CPU, about 85 ms of latency (reported to the host).</td></tr>
+  <tr><td>CPU: Half Rate Convolution</td><td>this instance</td><td>Convolves at half the sample rate: less CPU, less top end. Useful at 88.2 kHz and above.</td></tr>
+  <tr><td>Surround: Crossfeed To Centre, Mono Input To Centre, Flip Side / Rear</td><td>surround tracks</td><td>See 8.2.</td></tr>
+  <tr><td>Vapor960 IR Pack</td><td>every instance</td><td>Writes all presets to one file, for faster loading (2.2).</td></tr>
+  <tr><td>About Numinous960</td><td></td><td>The version, the credits and a link to the Vapor website.</td></tr>
+  <tr><td>Keep On Program Change</td><td>every instance</td><td>Control groups that keep their settings when you change preset.</td></tr>
+</table>
+
+<h1 id="eq"><span class="num">7</span> Master Equaliser</h1>
+<p>Click <b>Master Equaliser</b> on the bottom bar to open it; the power icon beside it switches the whole equaliser on and off. It works on the reverb only, after every other stage, and each band has its own switch. Moving a control switches its band and the equaliser on. The filters follow analogue curves up to the top of the range, at every sample rate.</p>
+<figure class="panel"><img src="../img/panel-eq.webp" alt="Master Equaliser"></figure>
+<table class="keep r">
+  <tr><th>Band</th><th>Range</th><th>What it does</th></tr>
+  <tr><td>Lo Cut</td><td>20 Hz to 12 kHz</td><td>High-pass filter.</td></tr>
+  <tr><td>Low</td><td>20 Hz to 20 kHz, &plusmn;18 dB, Q 0.1 to 4</td><td>Shelf or bell, chosen with the two shape buttons.</td></tr>
+  <tr><td>Mid</td><td>20 Hz to 20 kHz, &plusmn;18 dB, Q 0.1 to 4</td><td>Bell.</td></tr>
+  <tr><td>High</td><td>20 Hz to 20 kHz, &plusmn;18 dB, Q 0.1 to 4</td><td>Shelf or bell.</td></tr>
+  <tr><td>Hi Cut</td><td>200 Hz to 20 kHz</td><td>Low-pass filter.</td></tr>
+</table>
+
+<h1 id="surround"><span class="num">8</span> Surround</h1>
+<p>Put Numinous960 on a track or bus with more than two channels and it becomes a surround reverb. Every speaker pair (front, wide, side, rear, height) gets its own true stereo reverb, and single speakers such as the centre get mono reverbs. Each plays its own decorrelated version of the preset's response, with the same level, decay and tone, so the result is wide and enveloping and still folds down cleanly. The LFE channel passes through untouched.</p>
+<h2 id="layouts">8.1 Layouts and speaker rows</h2>
+<p>Supported outputs: LCR, quad, 5.0, 5.1, 6.0, 7.0, 7.1, 5.1.2, 5.0.4, 5.1.4, 7.0.2, 7.1.2, 7.0.4, 7.1.4, 7.0.6, 7.1.6, 9.0.4, 9.1.4, 9.0.6 and 9.1.6, in VST3 and CLAP (up to 16 channels). The input can be the same layout, a narrower one, stereo or mono. A mono source plays as a phantom centre in left and right, or from the centre speaker with Mono Input To Centre.</p>
+<p>The speakers are grouped in rows: <b>Front</b> (L, R), <b>Centre</b> (C), <b>Wide</b> (the wide pair of 9.x layouts), <b>Side</b> (the side pair of 7.x layouts), <b>Rear</b> (the surround pair of 5.x layouts, the rear pair of 7.x layouts) and <b>Height</b> (every overhead speaker). Each row has its own wet trim, delay and width (8.3).</p>
+<h2 id="propagation">8.2 Propagation and crossfeed</h2>
+<figure class="panel"><img src="../img/panel-surround.webp" alt="Surround page"></figure>
+<p>The Surround section appears in the Advanced Controls on a surround track. Propagation decides how the reverb of each speaker pair spreads into the others, as sound would in a room. The amount is set by Crossfeed (Off to +3 dB) and the time it takes by Crossfeed Delay (0 to 100 ms).</p>
+<table class="modes">
+  <tr><th>Propagation</th><th>What it does</th></tr>
+  <tr><td>Full Surround</td><td>Every speaker pair feeds every other at the crossfeed level. The most enveloping.</td></tr>
+  <tr><td>True-Stereo Planes</td><td>Each pair is its own true stereo reverb, with no crossfeed between pairs.</td></tr>
+  <tr><td>True-Stereo Planes + LCR</td><td>As above, but the centre and the front pair feed each other.</td></tr>
+  <tr><td>All Except L/R</td><td>Each speaker feeds only the speakers on its own side; left and right never mix.</td></tr>
+  <tr><td>Clustered Natural</td><td>Crossfeed falls by 6 dB each time the distance between two pairs doubles, so neighbours mix most.</td></tr>
+  <tr><td>Clustered Strong</td><td>As Natural, falling by 12 dB per doubling: a tighter image.</td></tr>
+  <tr><td>Clustered Localise</td><td>Only neighbouring pairs feed each other.</td></tr>
+  <tr><td>Propagation Off</td><td>No crossfeed at all, and each speaker plays only the reverb of its own input side.</td></tr>
+</table>
+<p>Three switches are in the options menu (the gear), under <b>Surround</b>:</p>
+<table class="keep r">
+  <tr><th>Option</th><th>Range</th><th>What it does</th></tr>
+  <tr><td>Crossfeed To Centre</td><td>on / off</td><td>The crossfeed also reaches the centre speaker. On by default.</td></tr>
+  <tr><td>Mono Input To Centre</td><td>on / off</td><td>A mono source plays from the centre speaker rather than a phantom centre in L and R.</td></tr>
+  <tr><td>Flip Side / Rear</td><td>on / off</td><td>Swaps the side and rear pairs, for hosts that order those channels the other way round.</td></tr>
+</table>
+<h2 id="surmeters">8.3 Surround meters and the wet mix</h2>
+<p>On a surround track the Levels card shows one meter per speaker row, with EARLY, LATE and VLF meters for all speakers below. The menu at the top of the card switches between five views: <b>Input</b> and <b>Output</b> meters per row, and <b>Wet Trim</b> (Off to +12 dB), <b>Wet Delay</b> (0 to 50 ms) and <b>Wet Width</b> (0 to 200&nbsp;%) per row as sliders. Width does not apply to the single centre speaker.</p>
+<figure><img src="../img/main-surround.webp" alt="Output meters per speaker row"><figcaption>Output meters per speaker row on a 7.1.4 track.</figcaption></figure>
+<figure><img src="../img/main-surround-wet.webp" alt="Wet Trim per speaker row"><figcaption>The Wet Trim view: one slider per speaker row.</figcaption></figure>
+
+<h1 id="presets"><span class="num">9</span> Presets</h1>
+<p>A project saves every setting of Numinous960 by itself. To use settings in another project, or to share them, save them as a preset file: the button with the arrow pointing <b>up</b>, to the right of the preset display, saves, and the one with the arrow pointing <b>down</b> loads.</p>
+<p>A preset file (<code>.numinous960</code>) holds the preset and every control, surround settings included. The Weave style, Large Blocks, Low CPU, Half Rate and Keep On Program Change are not part of it. Loading a preset file sets every control, whatever Lock and Keep On Program Change say. The files go to <code>Numinous960 Presets</code> in your Documents folder unless you choose another place.</p>
+<p>If the preset in a file or a session is not in your data file, Numinous960 says so and plays Large Hall with the saved settings.</p>
+
+<h1 id="tips"><span class="num">10</span> Tips and shortcuts</h1>
+<h2>Mouse</h2>
+<ul>
+  <li><b>Drag</b> a knob up or down; the pointer hides while you drag and comes back where it started.</li>
+  <li>Hold <b>Ctrl</b> (<b>Cmd</b> on macOS) while dragging or turning the wheel for fine adjustment.</li>
+  <li>The <b>mouse wheel</b> over a knob or slider changes it in small steps.</li>
+  <li><b>Double-click</b> a control to reset it. Most controls return to the preset's starting value.</li>
+  <li><b>Hover</b> over any control for a moment to see what it does.</li>
+</ul>
+<h2>Getting a reverb to sit</h2>
+<ul>
+  <li>On a send, set Mix to 100&nbsp;% and balance with the send level; leave the Lock closed so presets keep that setting.</li>
+  <li>Use Pre-delay of 10 to 30 ms to keep a voice or instrument clear of its reverb, or sync it to the tempo.</li>
+  <li>Cut lows with the Master Equaliser's Lo Cut (100 to 200 Hz) to keep a mix clean, and raise Very Low Freq only where you want bloom.</li>
+  <li>The ducker in Late mode with a few dB of gain reduction keeps the early reflections around a vocal while the tail stays out of the way.</li>
+  <li>When many instances run, try Large Blocks first: it saves the most at small buffer sizes and sounds the same. Low CPU saves a little more but turns Weave off, and Half Rate helps at high sample rates.</li>
+</ul>
+
+<h1 id="credits"><span class="num">11</span> Credits and licences</h1>
+<p>Numinous960 is free software: you can redistribute it and modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is distributed in the hope that it will be useful, but without any warranty; without even the implied warranty of merchantability or fitness for a particular purpose. The source code is at <a href="https://github.com/chmaha/numinous960">github.com/chmaha/numinous960</a>.</p>
+<ul>
+  <li><b>Concert7</b> by pschopen, GPL-3.0-or-later: convolution engine, decay rebuilding, early patterns, delay. <a href="https://github.com/pschopen/concert7">github.com/pschopen/concert7</a></li>
+  <li><b>Vapor960</b> by chmaha, GPL-3.0-or-later: presets based on measurements of 960L impulses. No audio is stored. <a href="https://github.com/chmaha/vapor">github.com/chmaha/vapor</a>. Numinous960 and Vapor960 are not affiliated with or endorsed by Lexicon or Harman.</li>
+  <li><b>Sublime7</b> by chmaha, with pschopen as co-author, GPL-3.0-or-later, and <b>Fabled480</b> by chmaha: Numinous960 is made from them. <a href="https://github.com/chmaha/sublime7">github.com/chmaha/sublime7</a></li>
+  <li><b>FFTConvolver</b> and <b>AudioFFT</b> by HiFi-LoFi, MIT licence; AudioFFT's fallback FFT is based on Takuya Ooura's routines.</li>
+  <li><b>JUCE</b> 8, used under the AGPL-3.0; <b>clap-juce-extensions</b> and the <b>CLAP</b> SDK, MIT licence.</li>
+  <li><b>stb_truetype</b> by Sean Barrett, public domain or MIT.</li>
+  <li>Fonts <b>Fira Sans</b>, <b>Doto</b>, <b>Liberation Sans</b> and <b>League Spartan</b> (the title lettering), SIL Open Font License 1.1.</li>
+  <li>Colours from <b>Radix Colors</b>, MIT licence.</li>
+  <li>The interface, the processing after the convolution (ducker, Master Equaliser) and surround are by chmaha. Claude generated some of this code.</li>
+</ul>
+<p class="muted">VST is a registered trademark of Steinberg Media Technologies GmbH. Audio Unit and macOS are trademarks of Apple Inc. Lexicon and 960L are trademarks of their owners. All other names belong to their owners and are used only to describe compatibility and sources. Every installer carries the full licence texts.</p>
+</body>
+</html>
