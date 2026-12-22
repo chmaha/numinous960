@@ -2322,7 +2322,9 @@ int table()
     return 0;
 }
 
-struct Loudness { double weighted = 0.0, plain = 0.0; };
+constexpr double kPinkTargetDb = -1.9, kLeastWhiteDb = -12.0;
+
+struct Loudness { double pink = 0.0, white = 0.0; };
 
 Loudness loudnessOf (numinous::VaporBank& bank, int index, float gainDb)
 {
@@ -2330,10 +2332,13 @@ Loudness loudnessOf (numinous::VaporBank& bank, int index, float gainDb)
     double rate = 0.0;
     String error;
     if (! bank.render (index, 1, 48000.0, {}, head, tail, rate, error)) return {};
-    double weighted = 0.0, plain = 0.0;
+    static constexpr double pole[6] = { 0.99886, 0.99332, 0.969, 0.8665, 0.55, -0.7616 };
+    static constexpr double part[6] = { 0.0555179, 0.0750759, 0.153852, 0.3104856, 0.5329522, -0.016898 };
+    static constexpr double pinkGain = 0.380625;
+    double pink = 0.0, white = 0.0;
     for (size_t out = 0; out < 2; ++out)
     {
-        double z[4] = {};
+        double z[4] = {}, s[6] = {}, last = 0.0;
         for (size_t k = 0; k < std::max (head[0].size(), tail[0].size()); ++k)
         {
             double x = 0.0;
@@ -2348,23 +2353,25 @@ Loudness loudnessOf (numinous::VaporBank& bank, int index, float gainDb)
             const double w = y + z[2];
             z[2] = -2.0 * y + 1.99004745483398 * w + z[3];
             z[3] = y - 0.99007225036621 * w;
-            plain += x * x;
-            weighted += w * w;
+            double v = 0.5362 * w + 0.115926 * last;
+            for (int i = 0; i < 6; ++i) v += s[i] = pole[i] * s[i] + part[i] * w;
+            last = w;
+            white += w * w;
+            pink += v * v;
         }
     }
-    return { 10.0 * std::log10 (weighted + 1e-30) + gainDb, 10.0 * std::log10 (plain + 1e-30) + gainDb };
+    return { 10.0 * std::log10 (pinkGain * pinkGain * pink + 1e-30) + gainDb, 10.0 * std::log10 (white + 1e-30) + gainDb };
 }
 
 int trims()
 {
-    constexpr double kTargetDb = -3.7, kMostPlainDb = -4.5;
     Library lib;
     const auto bank = openBank (lib);
     if (bank == nullptr) return 1;
     for (const auto& p : lib.getPrograms())
     {
         const auto l = loudnessOf (*bank, p.index, numinous::kSetLevelDb);
-        std::cout << "    { 0x" << p.id.substring (5) << ", " << String (std::min (kTargetDb - l.weighted, kMostPlainDb - l.plain), 2) << "f }," << std::endl;
+        std::cout << "    { 0x" << p.id.substring (5) << ", " << String (std::max (kPinkTargetDb - l.pink, kLeastWhiteDb - l.white), 2) << "f }," << std::endl;
     }
     return 0;
 }
@@ -2379,10 +2386,11 @@ int loudness()
     for (const auto& p : lib.getPrograms())
     {
         const auto l = loudnessOf (*bank, p.index, numinous::kSetLevelDb + numinous::presetLevelDb (p.seed));
-        lowest = std::min (lowest, l.weighted);
-        highest = std::max (highest, l.weighted);
-        if (std::abs (l.weighted + 3.7) > 0.1) std::cout << p.category << "/" << p.name << ": weighted " << String (l.weighted, 1) << " dB, plain " << String (l.plain, 1) << " dB" << std::endl;
-        if (l.weighted > -3.6 || l.plain > -4.4 || (l.weighted < -3.8 && l.plain < -4.6)) { ++failures; std::cout << "FAIL level of " << p.name << std::endl; }
+        lowest = std::min (lowest, l.pink);
+        highest = std::max (highest, l.pink);
+        std::cout << p.category << "/" << p.name << ": pink " << String (l.pink, 1) << " dB, white " << String (l.white, 1) << " dB, gain "
+                  << String (numinous::presetLevelDb (p.seed), 2) << " dB" << std::endl;
+        if (std::abs (std::max (kPinkTargetDb - l.pink, kLeastWhiteDb - l.white)) > 0.1) { ++failures; std::cout << "FAIL level of " << p.name << std::endl; }
     }
     std::cout << "loudness of " << lib.getPrograms().size() << " programs: " << String (lowest, 1) << " to " << String (highest, 1) << " dB" << std::endl;
     return failures;

@@ -14,7 +14,7 @@ JUCE VST3 / CLAP convolution reverb made from Fabled480 1.0.1: the same DSP, pos
 
 ## Level and rate
 
-Presets are generated at the host rate up to 48 kHz; above that at 48 kHz, then resampled. Level: samples x 48000 / rate, the preset's `masterDb`, -19.3 dB for the set (`kSetLevelDb`), and the gain in `PresetLevels.inc`. `masterDb` keeps the original unit's levels, 31 dB apart; the gains bring every preset to the loudness of Fabled480 (K-weighted energy of take 1, with a cap on the unweighted energy for presets that are mostly bass). `vapor loudness` checks them.
+Presets are generated at the host rate up to 48 kHz; above that at 48 kHz, then resampled. Level: samples x 48000 / rate, the preset's `masterDb`, -19.3 dB for the set (`kSetLevelDb`), and the gain in `PresetLevels.inc`. `masterDb` keeps the original unit's levels, 31 dB apart; the gains bring every preset to the same loudness for pink noise (-1.9 dB, K-weighted, take 1), which is closer to music than white noise. A preset is never turned down below -12 dB for white noise, so Deep Bass Hall, which is nearly all bass, stays louder than the rest on pink noise. `vapor loudness` lists and checks them.
 
 ## Differences from Sublime7
 
