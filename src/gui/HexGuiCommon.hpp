@@ -20,7 +20,7 @@ namespace
 {
 constexpr double kPi = 3.14159265358979323846;
 constexpr double kArc = 2.35619449;
-constexpr double kPbx = 54;
+constexpr double kPbx = 66;
 const char* const kVersion = NUMINOUS960_VERSION;
 double clampd (double v, double a, double b) { return std::max (a, std::min (b, v)); }
 std::string upper (std::string s)

@@ -301,7 +301,7 @@ void HexGui::openCategoryMenu()
         for (int c = 1; c < bank.numCats; ++c)
             if (! bank.catSet || bank.catSet[c] == st) items.push_back ({ bank.cats[c], 1 + st * 64 + c, st == set && c == cat, false });
     }
-    const bool native = host.hasNativeMenus() && popup (items, gsx (396 + kPbx), gsy (50), (330 + (bank.ready ? 125 : 0)) * sc, 0, [this] (int id) {
+    const bool native = host.hasNativeMenus() && popup (items, gsx (396 + kPbx), gsy (50), (318 + (bank.ready ? 125 : 0)) * sc, 0, [this] (int id) {
         if (id <= 0) return;
         set = (id - 1) / 64; realCats();
         cat = (id - 1) % 64; filter();
@@ -314,7 +314,7 @@ void HexGui::openPresetMenu()
 {
     std::vector<MenuItem> items;
     for (int i = 0; i < nfl; ++i) items.push_back ({ bank.programs[fl[i]].name, 1 + fl[i], fl[i] == prog, false });
-    popup (items, gsx (396 + kPbx), gsy (50), (330 + (bank.ready ? 125 : 0)) * sc, 0, [this] (int id) { if (id > 0) load (id - 1); });
+    popup (items, gsx (396 + kPbx), gsy (50), (318 + (bank.ready ? 125 : 0)) * sc, 0, [this] (int id) { if (id > 0) load (id - 1); });
 }
 
 bool HexGui::popup (const std::vector<MenuItem>& items, double x, double y, double w, double h, std::function<void (int)> done)
@@ -1014,7 +1014,7 @@ void HexGui::layoutFlow()
     sliders.push_back ({ 39, kCardX0[3] + 18, kCardX1[3] - 18, 322, "OUTPUT", false });
     hits.push_back ({ 352 + kPbx, 10, 390 + kPbx, 50, 313 });
     const double wide = bank.ready ? kNoPill : 0;
-    hits.push_back ({ 732 + kPbx + wide, 10, 770 + kPbx + wide, 50, 314 });
+    hits.push_back ({ 720 + kPbx + wide, 10, 758 + kPbx + wide, 50, 314 });
     double cw = 120;
     if (gfx)
     {
@@ -1024,7 +1024,7 @@ void HexGui::layoutFlow()
         cw = std::min (170.0, tw / sc);
     }
     hits.push_back ({ 396 + kPbx, 10, 396 + kPbx + cw + 28, 50, 312 });
-    hits.push_back ({ 396 + kPbx + cw + 28, 10, 726 + kPbx + wide, 50, 315 });
+    hits.push_back ({ 396 + kPbx + cw + 28, 10, 714 + kPbx + wide, 50, 315 });
     if (! bank.ready) hits.push_back ({ kPillX0, 16, kPillX0 + 108, 40, 901 });
     hits.push_back ({ kGearX - 12, 16, kGearX + 12, 40, 6100 });
     hits.push_back ({ kSaveX + wide - 12, 16, kSaveX + wide + 12, 40, 6101 });
@@ -1311,7 +1311,18 @@ void HexGui::drawFlow()
     drawFlowBackground (g.width(), g.height());
     title (0, 24, 42, 24, th.su, 0, th.ti, 101.3);
     title (1, 24 + titleWidth (0, 24) + 13, 30, 12, th.su);
-    text (24 + titleWidth (0, 24) + 13, 39, "WITH WEAVE TECHNOLOGY", fCaps, th.ti, 1, 0);
+    double tagX = 24 + titleWidth (0, 24) + 13;
+    const auto tag = [&] (const char* s)
+    {
+        text (tagX, 39, s, fCaps, th.ti, 1, 0);
+        double tw, tht;
+        g.measure (s, tw, tht);
+        tagX += tw / sc;
+    };
+    tag ("VAPOR");
+    vline (tagX + 4, 34, 44, th.ti, 0.5);
+    tagX += 9;
+    tag ("WEAVE TECHNOLOGY");
 
     const double wide = bank.ready ? kNoPill : 0;
     if (! bank.ready)
@@ -1326,11 +1337,11 @@ void HexGui::drawFlow()
     drawTray (kLoadX + wide, 28, false, hot == 6102);
     for (int id : { 313, 314 })
     {
-        const double x0 = (id == 313 ? 352 : 732 + wide) + kPbx;
+        const double x0 = (id == 313 ? 352 : 720 + wide) + kPbx;
         roundRect (x0, 10, x0 + 38, 50, 8, hot == id ? pal.pillSel : pal.pill, 1);
         drawChevron (x0 + 19, 30, id == 313 ? -1 : 1, th.ac, hot == id ? 1 : 0.85, 12);
     }
-    roundRect (396 + kPbx, 10, 726 + kPbx + wide, 50, 8, pal.lcd, 1);
+    roundRect (396 + kPbx, 10, 714 + kPbx + wide, 50, 8, pal.lcd, 1);
     double cx1 = 532 + kPbx;
     for (const Hit& h : hits) if (h.id == 312) cx1 = h.x1;
     if (hot == 312) roundRect (396 + kPbx, 10, cx1, 50, 8, mixc (pal.lcd, th.t1, 0.06), 1);
@@ -1340,7 +1351,7 @@ void HexGui::drawFlow()
         cur = currentProgram();
         std::string pn = bank.programs[std::max (0, std::min (bank.numPrograms - 1, prog))].name;
         if (cur < 0) pn += " *";
-        const double room = 726 + kPbx + wide - cx1 - 28;
+        const double room = 714 + kPbx + wide - cx1 - 28;
         auto width = [this] (const std::string& t, int f) { double tw, tht; gfx->useFont (f); gfx->measure (t, tw, tht); return tw / sc; };
         int f = fLcdSmall;
         for (int cand : { fLcdSmall, fLcdTiny }) { f = cand; if (width (pn, cand) <= room) break; }
@@ -1349,7 +1360,7 @@ void HexGui::drawFlow()
             while (pn.size() > 1 && width (pn + "\xe2\x80\xa6", f) > room) pn.pop_back();
             pn += "\xe2\x80\xa6";
         }
-        glowText ((cx1 + 726 + kPbx + wide) / 2, 31, pn, f, th.ac, hot == 315 ? 1 : 0.95, 1);
+        glowText ((cx1 + 714 + kPbx + wide) / 2, 31, pn, f, th.ac, hot == 315 ? 1 : 0.95, 1);
     }
 
     drawStage (kCardX0[0], "LEVELS");

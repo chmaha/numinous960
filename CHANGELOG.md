@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- The header now reads "Vapor | Weave technology": Vapor generates the programs, Weave moves between their takes. The sound is the same as in 1.0.1.
+- The program bar is slightly narrower to make room for it.
+
 ## 1.0.1
 
 - The presets are now matched in loudness with pink noise, which is closer to music than the white noise used before. Dark presets were too loud next to bright ones; Halls 2, for example, sounded quieter than Halls 1.
